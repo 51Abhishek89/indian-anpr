@@ -8,7 +8,7 @@ Keys: Enter = save what is in the box, Ctrl+U = unreadable, Ctrl+B = bad box,
 PageUp = previous, PageDown = skip.
 
 Usage:
-  python scripts/check_labels.py              check val and test
+  python scripts/check_labels.py              check val and the OCR test
   python scripts/check_labels.py --summary    write counts to results/
 """
 
@@ -22,7 +22,13 @@ from PIL import Image, ImageDraw, ImageTk
 
 from anpr.config import REPO_ROOT
 from anpr.data.index import load_rgb
-from anpr.data.label_check import judge, load_checks, save_checks, summarise
+from anpr.data.label_check import (
+    judge,
+    load_checks,
+    rows_to_check,
+    save_checks,
+    summarise,
+)
 
 CROP_SIZE = (900, 220)
 CONTEXT_SIZE = (900, 340)
@@ -124,18 +130,17 @@ def main() -> None:
     parser.add_argument("--index", default="data/processed/index.csv")
     parser.add_argument("--images", default="data/raw/saisirishan")
     parser.add_argument("--out", default="data/labels/label_checks.csv")
-    parser.add_argument("--splits", nargs="+", default=["val", "test"])
     parser.add_argument("--summary", action="store_true")
     args = parser.parse_args()
     index = pd.read_csv(REPO_ROOT / args.index, keep_default_na=False)
     out = REPO_ROOT / args.out
     if args.summary:
-        summary = summarise(index, load_checks(out), args.splits)
+        summary = summarise(index, load_checks(out))
         target = REPO_ROOT / "results" / "label_check_summary.json"
         target.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(summary, indent=2))
         return
-    rows = index[index["split"].isin(args.splits)].sort_values(["split", "md5"])
+    rows = rows_to_check(index).sort_values(["split", "md5"])
     root = tk.Tk()
     Checker(root, rows.reset_index(drop=True), REPO_ROOT / args.images, out)
     root.mainloop()

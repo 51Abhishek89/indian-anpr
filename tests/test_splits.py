@@ -12,7 +12,7 @@ FRACTIONS = {"train": 0.7, "val": 0.15, "test": 0.15}
 
 def test_video_id() -> None:
     assert video_id("video10_110.jpg") == "video10"
-    assert video_id("car-wbs-MH01AB1234_00000.png") == ""
+    assert video_id("car-wbs-XX01YZ0000_00000.png") == ""
 
 
 def test_pair_files_reports_orphans(tmp_path: Path) -> None:
@@ -41,7 +41,7 @@ def test_groups_link_transitively() -> None:
         {
             "md5": ["a", "b", "c", "d", "e"],
             "video": ["video1", "video1", "", "", ""],
-            "text": ["MH01AB1234", "MH02CD5678", "MH02CD5678", "TERRANO", "TERRANO"],
+            "text": ["XX01YZ0000", "XX02YZ0000", "XX02YZ0000", "MODELNAME", "MODELNAME"],
             "phash": [0, 0xFFFF, 0xFFFF0000, 0xFF00FF00000000, 0x0F0F0F0F00000000],
         }
     )

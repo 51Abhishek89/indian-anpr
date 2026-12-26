@@ -1,0 +1,54 @@
+{
+  "phash_max_distance": 10,
+  "exact_duplicates_removed": {
+    "gujarat": 1
+  },
+  "removed_matching_saisirishan": 5,
+  "removed_matching_permissive_eval": 0,
+  "plate_texts_blanked_or_missing": 0,
+  "groups_in_both_train_and_eval_roles": 0,
+  "datasets": {
+    "bapatla/unboxed": {
+      "images": 856,
+      "boxes": 0,
+      "plate_texts": 832,
+      "groups": 526
+    },
+    "deepakat/test_one_camera": {
+      "images": 160,
+      "boxes": 260,
+      "plate_texts": 0,
+      "groups": 35
+    },
+    "gujarat/train": {
+      "images": 354,
+      "boxes": 358,
+      "plate_texts": 0,
+      "groups": 5
+    },
+    "openimages/train": {
+      "images": 4590,
+      "boxes": 6663,
+      "plate_texts": 0,
+      "groups": 4581
+    },
+    "openimages/val_pretrain": {
+      "images": 629,
+      "boxes": 855,
+      "plate_texts": 0,
+      "groups": 629
+    },
+    "tkm/val": {
+      "images": 115,
+      "boxes": 233,
+      "plate_texts": 0,
+      "groups": 9
+    },
+    "witvix/ocr_train": {
+      "images": 469,
+      "boxes": 588,
+      "plate_texts": 588,
+      "groups": 469
+    }
+  }
+}

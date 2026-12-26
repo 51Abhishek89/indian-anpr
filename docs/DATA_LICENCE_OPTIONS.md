@@ -1,6 +1,7 @@
 # Licence options for a public demo with published weights
 
-Status: recommendation made, **owner has not decided**. Checked 2026-12-26.
+Status: **accepted with changes on 2026-12-26**. The final roles are in `DATA.md`;
+the text below is the analysis as it stood before the decision.
 This is not legal advice. A licence is only as good as the uploader's right to
 grant it.
 

@@ -46,9 +46,14 @@ def save_checks(path: Path, checks: Mapping[str, Check]) -> None:
     os.replace(temporary, path)
 
 
-def summarise(index: pd.DataFrame, checks: Mapping[str, Check], splits: list[str]) -> dict:
+def rows_to_check(index: pd.DataFrame) -> pd.DataFrame:
+    """The val split (tuning) and the main OCR test."""
+    return index[(index["split"] == "val") | index["ocr_test"].astype(bool)]
+
+
+def summarise(index: pd.DataFrame, checks: Mapping[str, Check]) -> dict:
     """Counts only, plus how many checked plates now also occur in another split."""
-    wanted = index[index["split"].isin(splits)]
+    wanted = rows_to_check(index)
     done = [(row, checks[row.md5]) for row in wanted.itertuples() if row.md5 in checks]
     split_of_text: dict[str, set[str]] = {}
     for row in index.itertuples():
@@ -58,7 +63,6 @@ def summarise(index: pd.DataFrame, checks: Mapping[str, Check], splits: list[str
             split_of_text.setdefault(text, set()).add(row.split)
     verdicts = pd.Series([c.verdict for _, c in done], dtype=str).value_counts()
     return {
-        "splits": splits,
         "to_check": len(wanted),
         "checked": len(done),
         "verdicts": {str(k): int(v) for k, v in verdicts.items()},

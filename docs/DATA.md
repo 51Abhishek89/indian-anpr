@@ -1,97 +1,135 @@
 # Data
 
-Licence alternatives for a public release: see `DATA_LICENCE_OPTIONS.md`.
+Decided by the owner on 2026-12-26: train published models on permissively
+licensed data only. The comparison behind this is in `DATA_LICENCE_OPTIONS.md`.
+Numbers come from the files named next to each table.
 
-All counts below come from `results/`. The files are named next to each table.
+## Roles
 
-## Choice
-
-Primary dataset: `saisirishan/indian-vehicle-dataset` (Kaggle).
-Rejected: `kedarsai/indian-license-plates-with-labels`.
-
-Source: `results/dataset_audit.json`.
-
-| | saisirishan | kedarsai |
+| Dataset | Licence (as stated) | Role |
 |---|---|---|
-| Stated licence | CC BY-NC-ND 4.0 | CC0 1.0 |
-| Image files | 1698 | 2083 |
-| Unique images (MD5) | 1651 | 1132 |
-| Boxes | 1696 | 2168 |
-| Plate text labels | yes | no |
+| Open Images, plate class, train | images CC BY 2.0, boxes CC BY 4.0 | detector training |
+| Open Images, plate class, validation | same | detector pretraining validation (Phase 2) |
+| Gujarat (paneraghanshyam) | Apache 2.0 | detector training |
+| Bapatla (Zenodo 13954136), `y` series only | CC BY 4.0 | OCR training; detector training after boxes are proposed and corrected (Phase 2) |
+| Witvix truck sample | CC BY-NC 4.0 | OCR training only, never the detector |
+| tkm (tkm22092) | CC0 1.0 | validation |
+| deepakat | CC0 1.0 | one-camera test, reported separately |
+| saisirishan val | CC BY-NC-ND 4.0 | tuning; never trained on |
+| saisirishan old train + old test | same | detection test |
+| saisirishan old test | same | main OCR test, after hand-checking |
 
-Why kedarsai was rejected:
+Not used: kedarsai, DataCluster (conflicting licence), Mendeley IURS (web
+scraped), Indian_LPR (not released).
 
-- 951 groups of exact duplicates, so almost half the files are copies.
-- No plate text, so it cannot be used for recognition.
-- Its own description says most boxes were predicted by a YOLOv5 model trained on
-  181 images and then checked by the author. These are pseudo-labels.
-- The images come from Google Images, so the CC0 tag is doubtful: the uploader
-  probably did not own the photos.
+### Permissive pool (`results/pool_summary.json`)
 
-Why saisirishan was chosen: it has both a box and the plate text for each image,
-and three different sources (OLX listings, Google Images, video frames).
+| Source / role | Images | Boxes | Plate texts | Groups |
+|---|---|---|---|---|
+| openimages / train | 4590 | 6663 | 0 | 4581 |
+| openimages / val_pretrain | 629 | 855 | 0 | 629 |
+| gujarat / train | 354 | 358 | 0 | 5 |
+| bapatla / unboxed | 856 | 0 | 832 | 526 |
+| witvix / ocr_train | 469 | 588 | 588 | 469 |
+| tkm / val | 115 | 233 | 0 | 9 |
+| deepakat / test_one_camera | 160 | 260 | 0 | 35 |
 
-Other datasets checked by description only, not downloaded or audited:
+Open Images photos with a rotation flag, "group of" boxes or drawings are left
+out. 5 pool images that look like a saisirishan image were removed. No group
+holds both a training and an evaluation image.
 
-| Kaggle ref | Stated licence | Note |
+### saisirishan, evaluation only (`results/split_summary.json`)
+
+| Set | Images | Usable boxes | Valid text | Groups |
+|---|---|---|---|---|
+| val (tuning) | 247 | 247 | 211 | 151 |
+| test (detection) | 1402 | 1400 | 1328 | 712 |
+| OCR test (inside test) | 247 | 247 | 223 | 152 |
+
+No group, near-duplicate pair, plate text or video is in both val and test. The
+OCR text counts can change after the hand check.
+
+## Model licences
+
+| Artefact | Licence | Why |
 |---|---|---|
-| dataclusterlabs/indian-number-plates-dataset | CC0 1.0 | A public sample of a commercial set. Description mentions text labels. Possible external test set. |
-| deepakat002/indian-vehicle-number-plate-yolo-annotation | CC0 1.0 | Video frames from one city. Boxes only. |
-| sunrajbishnolia/license-plate-detection | other | Contains augmented copies, which risks leakage. |
-| tkm22092/indian-number-plate-images | CC0 1.0 | Description says not all images are labelled. |
-| paneraghanshyam/gujarat-vehicle-number-plates-yolo-ready | Apache 2.0 | 355 images from one campus. |
+| OCR weights | CC BY-NC 4.0 (non-commercial) | Trained partly on Witvix, which is CC BY-NC 4.0 |
+| YOLO detector (Phase 2) | AGPL-3.0 | Ultralytics terms, see below |
+| HOG + SVM (Phase 1) | follows its data: attribution to Open Images and Gujarat | No NC or ND data used |
 
-## Licence and what it restricts
+### Ultralytics AGPL-3.0
 
-CC BY-NC-ND 4.0 means: give attribution, no commercial use, and do not
-distribute adapted material. This project therefore:
+Ultralytics YOLO is licensed under AGPL-3.0, and Ultralytics states that this
+also covers models trained with it. In practice:
 
-- never commits dataset images or crops, including in notebooks, failure
-  galleries and the README;
-- will not use dataset images as demo examples;
-- commits only content hashes and aggregate statistics.
+- Anyone who receives the software or the weights may get the source under
+  AGPL-3.0.
+- AGPL adds a network clause: if people use a modified version over a network
+  (our demo), they must be offered the corresponding source.
+- So the application code that includes the detector should be public and
+  AGPL-3.0 compatible. A closed commercial product would need an Ultralytics
+  Enterprise licence.
 
-Open point: it is not settled whether trained weights count as adapted material.
-Treat released weights as non-commercial, credit the dataset, and reconsider
-before publishing them. This is not legal advice. The licence is also the
-uploader's claim; the underlying OLX and Google photos belong to whoever took them.
+Open: the repository has no `LICENSE` file yet. It should be added before the
+demo goes public. This is not legal advice.
 
-Attribution: "Indian vehicle license plate dataset" by saisirishan and
-collaborators, https://www.kaggle.com/datasets/saisirishan/indian-vehicle-dataset
+## Attribution required on release
 
-## Label quality
+- Open Images: author and licence per image are saved to
+  `data/raw/openimages/attribution.csv` by `scripts/download_open_images.py`.
+  Google does not verify these licences.
+- Bapatla: B. C. Mohan et al., "Number Plate Number Identification Dataset",
+  https://doi.org/10.5281/zenodo.13954136
+- Witvix: https://github.com/witvix/indian-truck-license-plates
+- Gujarat: G. Ghanshyam and A. Ansari, Kaggle
+  `paneraghanshyam/gujarat-vehicle-number-plates-yolo-ready`
+- tkm and deepakat (CC0): credited as a courtesy.
+
+## Phase 2 box labelling plan
+
+No box drawing tool now. Train YOLO on Open Images and Gujarat, run it on the
+Bapatla images, the owner corrects the proposed boxes, retrain with them, and
+report the change on the same test sets.
+
+## Evaluation
+
+- 95% confidence intervals resample whole groups, not images, because frames of
+  one video or burst are related.
+- deepakat is one highway camera. It is reported on its own and is not the main
+  result.
+- tkm has only 9 groups, so its intervals are rough.
+
+## saisirishan: what was checked
 
 Automatic checks (`results/dataset_audit.json`):
 
 - 2 images without a label file, 1 label file without an image.
-- 47 exact duplicate groups. All have the same text but slightly different boxes
-  (the same photo labelled twice). One copy is kept.
-- 4 files where the size written in the XML differs from the real image size.
-  I looked at all four: the two Google images have visibly misplaced boxes and are
-  excluded from detection (`configs/data.yaml`); the two OLX images are fine.
-- One image needs its EXIF rotation applied. Without it the box appears to fall
-  outside the image.
-- 113 of 1696 text labels do not match an Indian registration format. Some are
-  real unusual or trade plates, some are typing errors, some are car model names.
+- 47 exact duplicate groups with the same text and slightly different boxes. One
+  copy is kept.
+- 4 files where the XML size differs from the image. Two have misplaced boxes and
+  are excluded from detection (`configs/data.yaml`).
+- One image needs its EXIF rotation applied.
+- 113 of 1696 text labels do not match an Indian registration format.
 
-Manual review of 200 random images (`results/label_review_summary.json`,
-verdicts in `results/label_review.csv`). The review was done by Claude looking at
-enlarged crops, not by a human annotator, so treat it as a first pass.
+Manual review of 200 random images (`results/label_review_summary.json`), done by
+Claude from enlarged crops and not by a human: 188 ok, 7 text wrong, 5
+unreadable, 0 box wrong. The owner is hand-checking val and the OCR test with
+`scripts/check_labels.py`.
 
-| Verdict | Count |
-|---|---|
-| ok | 188 |
-| text_wrong | 7 |
-| unreadable | 5 |
-| box_wrong | 0 |
+Only one plate per image is labelled, although some images show more. A detector
+that finds an unlabelled plate is counted as a false positive, so precision on
+this set is a lower bound.
 
-Consequence: some OCR "errors" will really be label errors. Before Phase 3 the
-validation and test text labels should be checked by hand.
+CC BY-NC-ND 4.0 does not allow distributing adapted copies, so no image or crop
+from this set is committed or used in a demo.
+
+Attribution: "Indian vehicle license plate dataset" by saisirishan and
+collaborators, https://www.kaggle.com/datasets/saisirishan/indian-vehicle-dataset
 
 ## Near-duplicates
 
-Perceptual hash (64-bit DCT) on every pair of images. Source:
-`results/eda/near_duplicates_by_distance.csv`.
+64-bit DCT perceptual hash. On saisirishan
+(`results/eda/near_duplicates_by_distance.csv`):
 
 | Hamming distance | Pairs | Share with identical text |
 |---|---|---|
@@ -101,40 +139,16 @@ Perceptual hash (64-bit DCT) on every pair of images. Source:
 | 14 | 166 | 0.494 |
 | 16 | 633 | 0.139 |
 
-Threshold used: 10. Sampled pairs at 10 showed the same car in nearby frames.
-At 12 to 14 many pairs were unrelated cars with a similar viewpoint. Merging two
-unrelated images only makes a group bigger; missing a true duplicate leaks.
+Threshold used: 10. Missing a true duplicate leaks; merging two unrelated images
+only makes a group bigger.
 
-## Splits
+## Limits
 
-`scripts/make_splits.py`, seed 42. Images are linked into a group if they share
-any of: file content, video number, plate text, or a perceptual hash distance of
-10 or less. Whole groups go to one split, balanced per source.
-
-Source: `results/split_summary.json`.
-
-| Split | Images | Groups | Valid text | video | olx | google | Videos |
-|---|---|---|---|---|---|---|---|
-| train | 1155 | 560 | 1105 | 458 | 421 | 276 | 6 |
-| val | 247 | 151 | 211 | 98 | 90 | 59 | 2 |
-| test | 247 | 152 | 223 | 98 | 90 | 59 | 2 |
-
-Zero near-duplicate pairs, plate texts or videos cross splits.
-
-The split files in `splits/` hold the MD5 of each image, so they contain no plate
-numbers or file names.
-
-## Limits of this data
-
-- Small: 1649 unique images.
-- Strong state bias: 727 labels are from Maharashtra (`MH`); the next is 69
-  (`results/eda/state_counts.csv`). OCR will see few examples of rare letters such
-  as O, Z, X.
-- Small plates: 31.6% of plates are under 24 px tall
-  (`results/eda/small_plates.csv`).
-- The video part of the test set is only two videos (`video6`, `video10`).
-- Some files in `video_images/` are not named `videoN_frame`, so their source
-  video is unknown. They are grouped only by plate text and hash.
-- OLX photos from one seller could share a background without being caught.
-- No night, blur or distance labels. Phase 2 slices will need a proxy (image
-  brightness, sharpness, box height) or hand tagging.
+- Real text for OCR training is mostly Andhra Pradesh two-wheelers and trucks.
+  Synthetic data will carry most of the weight.
+- Most detector training boxes are from Open Images and mostly not Indian.
+- The test set is saisirishan, with its web-scrape bias and state bias (727
+  labels from Maharashtra, `results/eda/state_counts.csv`).
+- No night, blur or distance labels.
+- Bapatla selection rests on file metadata and inspection, not on a statement
+  from its authors.
