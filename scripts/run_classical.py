@@ -19,6 +19,8 @@ import platform
 import random
 import time
 from collections import Counter
+from hashlib import md5
+from pathlib import Path
 
 import cv2
 import joblib
@@ -29,10 +31,12 @@ from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
+from threadpoolctl import threadpool_limits
 
 from anpr.config import REPO_ROOT, load_config
 from anpr.data.detection_sets import Item, load_gray, load_sets
 from anpr.detection.classical import ClassicalDetector, hog_features, make_hog
+from anpr.detection.fast_svm import faster
 from anpr.detection.localise import (
     Limits,
     Params,
@@ -47,7 +51,7 @@ EVAL = load_config("configs/data.yaml")["evaluation"]
 RESULTS = REPO_ROOT / "results"
 WEIGHTS = REPO_ROOT / "weights"
 IOU = EVAL["iou_threshold"]
-WORKERS = 6
+WORKERS = int(os.environ.get("ANPR_WORKERS", "6"))
 
 
 def log_mlflow(name: str, params: dict, metrics: dict) -> None:
@@ -321,16 +325,46 @@ def stage_threshold() -> None:
 
 def final_detectors() -> dict[str, ClassicalDetector]:
     settings = read_json("classical_thresholds.json")
-    svm = joblib.load(WEIGHTS / "hog_svm.joblib")
+    svm = faster(joblib.load(WEIGHTS / "hog_svm.joblib"))
     return {
         "localiser_only": detector(None, **settings["localiser_only"]),
         "with_svm": detector(svm, **settings["with_svm"]),
     }
 
 
-def stage_evaluate() -> None:
+def _timed_rows(
+    model: ClassicalDetector, items: list[Item], cache: Path, deadline: float
+) -> np.ndarray | None:
+    """Per image: tp, fp, fn, hit, ms. Saved as it goes, so a stopped run resumes.
+
+    Returns None if the time budget ran out first.
+    """
+    done = len(cache.read_text().splitlines()) if cache.exists() else 0
+    with cache.open("a", buffering=1) as handle:
+        for item in items[done:]:
+            if time.monotonic() > deadline:
+                return None
+            gray = load_gray(item.path)
+            start = time.perf_counter()
+            boxes, scores = model.detect(gray)
+            ms = 1000 * (time.perf_counter() - start)
+            tp, fp, fn = match_counts(item.boxes, boxes, scores, IOU)
+            handle.write(f"{tp},{fp},{fn},{int(tp > 0)},{ms:.3f}\n")
+    return np.loadtxt(cache, delimiter=",", ndmin=2)
+
+
+def stage_evaluate(max_seconds: float) -> None:
     cv2.setNumThreads(1)  # latency is measured on one core
+    threadpool_limits(1)  # also for the matrix multiplication in the SVM
+    deadline = time.monotonic() + max_seconds
     sets = load_sets()
+    # Saved rows are only reused for the same settings and the same trained model.
+    state = (RESULTS / "classical_thresholds.json").read_bytes()
+    state += (RESULTS / "classical_localiser.json").read_bytes()
+    state += (WEIGHTS / "hog_svm.joblib").read_bytes()
+    state += (REPO_ROOT / "src" / "anpr" / "detection" / "fast_svm.py").read_bytes()
+    cache_dir = REPO_ROOT / "data" / "processed" / "eval_cache" / md5(state).hexdigest()[:10]
+    cache_dir.mkdir(parents=True, exist_ok=True)
     report: dict = {
         "iou_threshold": IOU,
         "bootstrap_samples": EVAL["bootstrap_samples"],
@@ -342,22 +376,18 @@ def stage_evaluate() -> None:
     for set_name in ["val", "val_tkm", "test", "test_one_camera"]:
         items = sets[set_name]
         for name, model in final_detectors().items():
-            rows, times = [], []
-            for item in items:
-                gray = load_gray(item.path)
-                start = time.perf_counter()
-                boxes, scores = model.detect(gray)
-                times.append(1000 * (time.perf_counter() - start))
-                tp, fp, fn = match_counts(item.boxes, boxes, scores, IOU)
-                rows.append((tp, fp, fn, int(tp > 0)))
-            rows = np.array(rows, dtype=float)
+            rows = _timed_rows(model, items, cache_dir / f"{set_name}_{name}.csv", deadline)
+            if rows is None:
+                print(f"time budget used up in {set_name} {name}; run again to continue")
+                return
+            times = rows[:, 4]
             groups = [item.group for item in items]
             entry = {
                 "images": len(items),
                 "boxes": int(sum(len(i.boxes) for i in items)),
                 "groups": len(set(groups)),
                 "metrics": group_bootstrap(
-                    rows, groups, EVAL["bootstrap_samples"], EVAL["confidence"], CFG["seed"]
+                    rows[:, :4], groups, EVAL["bootstrap_samples"], EVAL["confidence"], CFG["seed"]
                 ),
                 "ms_per_image": {
                     "mean": float(np.mean(times)),
@@ -366,8 +396,9 @@ def stage_evaluate() -> None:
                 },
             }
             report["results"].setdefault(set_name, {})[name] = entry
-            print(set_name, name, json.dumps(entry), flush=True)
+            print(set_name, name, "done", flush=True)
     save_json("classical_detection.json", report)
+    print("evaluation complete")
 
 
 # ---------------------------------------------------------------- gallery
@@ -459,4 +490,9 @@ if __name__ == "__main__":
     }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=list(stages))
-    stages[parser.parse_args().stage]()
+    parser.add_argument("--max-seconds", type=float, default=float("inf"), help="evaluate only")
+    args = parser.parse_args()
+    if args.stage == "evaluate":
+        stage_evaluate(args.max_seconds)
+    else:
+        stages[args.stage]()

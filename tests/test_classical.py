@@ -1,7 +1,11 @@
 import cv2
 import numpy as np
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 
 from anpr.detection.classical import ClassicalDetector, hog_features, make_hog
+from anpr.detection.fast_svm import faster
 from anpr.detection.localise import Limits, Params, candidates, limits_from_boxes, shrink
 from anpr.detection.rectify import find_quad, warp
 from anpr.metrics import iou_matrix
@@ -66,3 +70,13 @@ def test_rectify_straightens_a_tilted_plate() -> None:
     flat = warp(image, quad)
     assert abs(flat.shape[1] - 201) < 8 and abs(flat.shape[0] - 60) < 8
     assert flat.mean() > 230
+
+
+def test_fast_rbf_matches_sklearn() -> None:
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(120, 20)).astype(np.float32)
+    y = (x[:, 0] + x[:, 1] ** 2 > 1).astype(int)
+    model = Pipeline([("scale", StandardScaler()), ("svm", SVC(C=10.0))]).fit(x, y)
+    fast = faster(model)
+    assert fast is not model
+    np.testing.assert_allclose(fast.decision_function(x), model.decision_function(x), atol=1e-4)

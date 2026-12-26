@@ -2,9 +2,21 @@
 
 ## Current phase
 
-Data restructure after the licence decision is done. **Phase 1 (classical
-baseline) is in progress**: the owner approved starting it on 2026-12-26. Stop at
-its checkpoint.
+**Phase 1 (classical baseline) is complete. Stopped at its checkpoint. Do not
+start Phase 2 until the owner confirms.** Results: `README.md`,
+`results/classical_*`. Failure gallery (local only):
+`data/processed/failures/sheet.jpg`.
+
+Phase 1 notes:
+
+- SVM scoring uses one matrix multiplication (`detection/fast_svm.py`). On the 243
+  val images compared, detections were identical to scikit-learn.
+- The first final evaluation was stopped by the system for low memory. It was
+  rerun with the same settings; `evaluate` now saves per image and resumes.
+- Known mismatch: hard negatives were mined with the bilateral filter on; the
+  setting chosen on val has it off.
+- Perspective correction (`detection/rectify.py`) is tested but not part of the
+  evaluated detector. It does not change the detection box; use it before OCR.
 
 ## Owner decisions (2026-12-26)
 
@@ -49,10 +61,9 @@ are also removed from OCR training data.
 
 ## Next steps
 
-1. Finish Phase 1: `scripts/run_classical.py` stages localiser, train, threshold,
-   evaluate, gallery.
-2. Checkpoint. Then Phase 2 (Colab/Kaggle): YOLO nano and small on Open Images +
-   Gujarat, export of the pool to YOLO format, Bapatla box proposals.
+1. Owner confirms the checkpoint.
+2. Phase 2 (Colab/Kaggle): YOLO nano and small on Open Images + Gujarat, export of
+   the pool to YOLO format, Bapatla box proposals.
 
 ## How to resume
 
@@ -63,5 +74,10 @@ pip install --no-deps -e .
 python scripts/download_data.py
 python scripts/make_splits.py
 python scripts/build_pool.py
+python scripts/run_classical.py localiser
+python scripts/run_classical.py train
+python scripts/run_classical.py threshold
+python scripts/run_classical.py evaluate
+python scripts/run_classical.py gallery
 pytest -q
 ```

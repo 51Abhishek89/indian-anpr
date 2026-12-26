@@ -94,3 +94,99 @@ leakage even though each dataset looks clean alone.
 
 **Interview question.** You merge five public datasets and accuracy jumps. What
 do you check before believing it?
+
+## 6. Classical localisation: propose, then verify
+
+**Concept.** Cheap image operations propose many rectangles (edges, adaptive
+threshold, morphology, contours, size and shape filters). A classifier then
+rejects the ones that are not plates.
+
+**Why this choice.** It needs no GPU and gives the baseline that the deep detector
+has to beat. The localiser sets a ceiling on recall: a plate with no candidate
+can never be found, so candidate recall is measured first.
+
+**Intuition.** A plate is a small area with many strong, mostly vertical edges
+(character strokes) on a flat background. A Sobel x-gradient followed by closing
+with a wide kernel merges the strokes into one blob.
+
+**Pitfall.** Reporting the localiser's recall as detector recall. With hundreds of
+candidates per image, recall is high and precision is near zero.
+
+**Interview question.** Your pipeline misses a plate. How do you tell whether the
+proposal stage or the classifier is at fault?
+
+## 7. IoU, NMS and detection metrics
+
+**IoU.** area(A and B) / area(A or B). A detection is correct if IoU with an
+unmatched truth box is at least 0.5.
+
+**NMS.** Sort boxes by score, keep the best, drop all boxes whose IoU with it
+exceeds a threshold, repeat.
+
+**Metrics.** precision = TP / (TP + FP). recall = TP / (TP + FN). FPPI = FP /
+images. Detection rate here = share of images with at least one plate found.
+
+**Pitfall.** Matching several detections to one truth box and counting each as a
+TP. Also reading precision on a dataset that labels only one plate per image: a
+correct detection of a second plate counts as a false positive.
+
+**Interview question.** Two boxes of different sizes are both shifted 10 pixels
+from the truth. Which has the lower IoU, and why does that matter for plates?
+
+## 8. HOG and SVM
+
+**HOG.** Split a fixed window into small cells, histogram the gradient directions
+in each, weighted by magnitude, then normalise over overlapping blocks. It records
+shape and stroke layout and ignores most brightness changes.
+
+**SVM.** Finds the boundary with the largest margin. It minimises
+0.5 ||w||^2 + C * sum(max(0, 1 - y_i f(x_i))). Small C allows more training errors
+for a wider margin. The RBF kernel exp(-gamma ||x - z||^2) gives a curved
+boundary.
+
+**Pitfall.** Cost of an RBF SVM grows with the number of support vectors, both in
+model size and in time per candidate. Scale features using training folds only,
+which a scikit-learn Pipeline does.
+
+**Speed.** ||x - s||^2 = ||x||^2 + ||s||^2 - 2 x.s, so the kernel values for all
+candidates and all support vectors come from one matrix multiplication. Same
+decision function, much faster than one vector at a time.
+
+**Interview question.** Why can a linear SVM on HOG be turned into one dot product
+per window, while an RBF SVM cannot?
+
+## 9. Hard negatives, group cross-validation and domain shift
+
+**Hard negatives.** Negatives taken from the localiser's own wrong candidates
+(grilles, lamps, signs), not random patches, because those are what the verifier
+will see.
+
+**GroupKFold.** All samples from one group stay in one fold. Otherwise a plate and
+its jittered copy can be on both sides and the score is too high.
+
+**Domain shift.** Cross-validation measures performance on data like the training
+data. The score on images from another source is usually lower, so thresholds are
+tuned on val from the target source, not on the CV folds.
+
+**Pitfall.** Mining negatives with different candidate settings from those used at
+inference. Here negatives were mined with the bilateral filter on, while the
+setting chosen on val has it off. This is a known mismatch in the baseline.
+
+**Interview question.** CV average precision is 0.99 and val F1 is much lower. Name
+three reasons.
+
+## 10. Bootstrap confidence intervals over groups
+
+**Concept.** Resample the data with replacement many times, recompute the metric,
+and take the 2.5 and 97.5 percentiles.
+
+**Why groups.** Frames of one video are correlated, so they carry less information
+than the same number of unrelated photos. Resampling single images gives intervals
+that are too narrow. Here whole groups are resampled.
+
+**Pitfall.** Concluding two models differ, or do not, only from whether their
+intervals overlap. To compare models on the same test set, bootstrap the paired
+difference.
+
+**Interview question.** You have 115 images from 9 videos. How much do you trust
+the interval?

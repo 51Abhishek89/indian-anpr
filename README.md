@@ -18,7 +18,44 @@ pytest -q
 
 ## Results
 
-TODO: no model has been trained or evaluated yet.
+### Classical baseline (Phase 1)
+
+Contour candidates (Canny, adaptive threshold and morphology), then a HOG + SVM
+verifier. IoU threshold 0.5. Brackets are 95% confidence intervals from a group
+bootstrap. Latency is one CPU thread (AMD Ryzen 5 5500U), file decoding not
+timed. Source: `results/classical_detection.json`.
+
+| Set (images / boxes / groups) | Verifier | Detection rate | Precision | Recall | FP per image | ms per image p50 / p95 |
+|---|---|---|---|---|---|---|
+| saisirishan test (main) (1400 / 1400 / 712) | none | 0.131 (0.093 to 0.196) | 0.013 (0.009 to 0.020) | 0.131 (0.093 to 0.196) | 9.87 (9.80 to 9.91) | 106 / 456 |
+| saisirishan test (main) (1400 / 1400 / 712) | HOG + SVM | 0.734 (0.681 to 0.789) | 0.836 (0.812 to 0.860) | 0.734 (0.681 to 0.789) | 0.14 (0.12 to 0.17) | 254 / 591 |
+| deepakat (one camera) (160 / 260 / 35) | none | 0.000 (0.000 to 0.000) | 0.000 (0.000 to 0.000) | 0.000 (0.000 to 0.000) | 10.00 (10.00 to 10.00) | 418 / 498 |
+| deepakat (one camera) (160 / 260 / 35) | HOG + SVM | 0.194 (0.097 to 0.262) | 0.240 (0.179 to 0.306) | 0.119 (0.059 to 0.169) | 0.61 (0.36 to 0.79) | 579 / 678 |
+| tkm (val) (115 / 233 / 9) | none | 0.061 (0.000 to 0.087) | 0.006 (0.000 to 0.009) | 0.030 (0.000 to 0.044) | 9.94 (9.91 to 10.00) | 611 / 738 |
+| tkm (val) (115 / 233 / 9) | HOG + SVM | 0.417 (0.237 to 0.597) | 0.781 (0.712 to 0.903) | 0.245 (0.129 to 0.374) | 0.14 (0.05 to 0.20) | 768 / 894 |
+| saisirishan val (used for tuning) (247 / 247 / 151) | none | 0.130 (0.067 to 0.231) | 0.013 (0.007 to 0.023) | 0.130 (0.067 to 0.231) | 9.87 (9.77 to 9.93) | 98 / 470 |
+| saisirishan val (used for tuning) (247 / 247 / 151) | HOG + SVM | 0.761 (0.701 to 0.820) | 0.821 (0.748 to 0.871) | 0.761 (0.701 to 0.820) | 0.17 (0.12 to 0.25) | 245 / 618 |
+
+Notes:
+
+- saisirishan labels one plate per image, so a correct detection of another plate
+  counts as a false positive. Precision there is a lower bound.
+- Settings were chosen on saisirishan val only. Nothing was trained on
+  saisirishan, tkm or deepakat.
+- Latency was measured on a laptop with other programs open and little free
+  memory. Treat it as indicative.
+
+Missed images on val (59 of 247), from `results/classical_failures.json`.
+24 of the missed plates are under 24 px tall in the original image.
+
+| Cause | Missed images | Median plate height (px) |
+|---|---|---|
+| A good candidate existed, the SVM scored it below the threshold | 21 | 28.0 |
+| Best candidate overlaps the plate but with IoU under 0.5 | 20 | 26.5 |
+| No candidate near the plate | 10 | 62.0 |
+| A larger or shifted box scored higher and NMS removed the good one | 8 | 19.5 |
+
+Deep detector and OCR: TODO (not run yet).
 
 ## Ethics and limitations
 

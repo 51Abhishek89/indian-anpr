@@ -1,0 +1,18 @@
+{
+  "set": "val",
+  "images": 247,
+  "missed_images": 59,
+  "by_cause": {
+    "verifier_rejected_plate": 21,
+    "loose_or_partial_candidate": 20,
+    "no_candidate_near_plate": 10,
+    "suppressed_by_overlapping_box": 8
+  },
+  "missed_plates_under_24px_tall": 24,
+  "median_missed_plate_height_px": {
+    "verifier_rejected_plate": 28.0,
+    "loose_or_partial_candidate": 26.5,
+    "no_candidate_near_plate": 62.0,
+    "suppressed_by_overlapping_box": 19.5
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "iou_threshold": 0.5,
+  "bootstrap_samples": 2000,
+  "confidence": 0.95,
+  "machine": {
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "opencv_threads": 1
+  },
+  "latency_note": "decoding the file is not timed",
+  "results": {
+    "val": {
+      "localiser_only": {
+        "images": 247,
+        "boxes": 247,
+        "groups": 151,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.12955465587044535,
+            "low": 0.06745774734764372,
+            "high": 0.23125
+          },
+          "precision": {
+            "value": 0.012955465587044534,
+            "low": 0.006745774734764373,
+            "high": 0.023125
+          },
+          "recall": {
+            "value": 0.12955465587044535,
+            "low": 0.06745774734764372,
+            "high": 0.23125
+          },
+          "false_positives_per_image": {
+            "value": 9.870445344129555,
+            "low": 9.76875,
+            "high": 9.932542252652356
+          }
+        },
+        "ms_per_image": {
+          "mean": 156.824991902834,
+          "p50": 98.469,
+          "p95": 469.7698
+        }
+      },
+      "with_svm": {
+        "images": 247,
+        "boxes": 247,
+        "groups": 151,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.7611336032388664,
+            "low": 0.7013246483990938,
+            "high": 0.8197163803317535
+          },
+          "precision": {
+            "value": 0.8209606986899564,
+            "low": 0.7484255904035986,
+            "high": 0.8707876872659176
+          },
+          "recall": {
+            "value": 0.7611336032388664,
+            "low": 0.7013246483990938,
+            "high": 0.8197163803317535
+          },
+          "false_positives_per_image": {
+            "value": 0.1659919028340081,
+            "low": 0.11601854266948047,
+            "high": 0.24845824706694267
+          }
+        },
+        "ms_per_image": {
+          "mean": 283.0655870445344,
+          "p50": 245.037,
+          "p95": 617.8866
+        }
+      }
+    },
+    "val_tkm": {
+      "localiser_only": {
+        "images": 115,
+        "boxes": 233,
+        "groups": 9,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.06086956521739131,
+            "low": 0.0,
+            "high": 0.08730654761904759
+          },
+          "precision": {
+            "value": 0.00608695652173913,
+            "low": 0.0,
+            "high": 0.008730654761904759
+          },
+          "recall": {
+            "value": 0.030042918454935622,
+            "low": 0.0,
+            "high": 0.04424918785706283
+          },
+          "false_positives_per_image": {
+            "value": 9.939130434782609,
+            "low": 9.912693452380953,
+            "high": 10.0
+          }
+        },
+        "ms_per_image": {
+          "mean": 611.5016695652172,
+          "p50": 610.664,
+          "p95": 737.8482
+        }
+      },
+      "with_svm": {
+        "images": 115,
+        "boxes": 233,
+        "groups": 9,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.41739130434782606,
+            "low": 0.2374947033898305,
+            "high": 0.5965043205027493
+          },
+          "precision": {
+            "value": 0.7808219178082192,
+            "low": 0.7115384615384616,
+            "high": 0.9032258064516129
+          },
+          "recall": {
+            "value": 0.2446351931330472,
+            "low": 0.12949428692340245,
+            "high": 0.37438423645320196
+          },
+          "false_positives_per_image": {
+            "value": 0.1391304347826087,
+            "low": 0.04836789554531493,
+            "high": 0.20129979081321364
+          }
+        },
+        "ms_per_image": {
+          "mean": 776.0632869565218,
+          "p50": 768.448,
+          "p95": 894.1228
+        }
+      }
+    },
+    "test": {
+      "localiser_only": {
+        "images": 1400,
+        "boxes": 1400,
+        "groups": 712,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.13142857142857142,
+            "low": 0.09263575980711156,
+            "high": 0.19554417438204133
+          },
+          "precision": {
+            "value": 0.013145674073015647,
+            "low": 0.009264933064666832,
+            "high": 0.019562721752489794
+          },
+          "recall": {
+            "value": 0.13142857142857142,
+            "low": 0.09263575980711156,
+            "high": 0.19554417438204133
+          },
+          "false_positives_per_image": {
+            "value": 9.866428571428571,
+            "low": 9.800376084860174,
+            "high": 9.905933690574525
+          }
+        },
+        "ms_per_image": {
+          "mean": 158.29727642857142,
+          "p50": 105.7785,
+          "p95": 456.26165
+        }
+      },
+      "with_svm": {
+        "images": 1400,
+        "boxes": 1400,
+        "groups": 712,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.7342857142857143,
+            "low": 0.6806559886948406,
+            "high": 0.7887379097337528
+          },
+          "precision": {
+            "value": 0.8364524003254679,
+            "low": 0.8122936868676862,
+            "high": 0.860204062117503
+          },
+          "recall": {
+            "value": 0.7342857142857143,
+            "low": 0.6806559886948406,
+            "high": 0.7887379097337528
+          },
+          "false_positives_per_image": {
+            "value": 0.14357142857142857,
+            "low": 0.1208554223464949,
+            "high": 0.16954517734821517
+          }
+        },
+        "ms_per_image": {
+          "mean": 284.66514357142853,
+          "p50": 254.47449999999998,
+          "p95": 590.72105
+        }
+      }
+    },
+    "test_one_camera": {
+      "localiser_only": {
+        "images": 160,
+        "boxes": 260,
+        "groups": 35,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "precision": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "recall": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "false_positives_per_image": {
+            "value": 10.0,
+            "low": 10.0,
+            "high": 10.0
+          }
+        },
+        "ms_per_image": {
+          "mean": 424.6743875,
+          "p50": 418.1835,
+          "p95": 498.47689999999994
+        }
+      },
+      "with_svm": {
+        "images": 160,
+        "boxes": 260,
+        "groups": 35,
+        "metrics": {
+          "detection_rate": {
+            "value": 0.19375,
+            "low": 0.09675209898365006,
+            "high": 0.2624113475177305
+          },
+          "precision": {
+            "value": 0.24031007751937986,
+            "low": 0.1794871794871795,
+            "high": 0.3055555555555556
+          },
+          "recall": {
+            "value": 0.11923076923076924,
+            "low": 0.05880925185608226,
+            "high": 0.1686132791759583
+          },
+          "false_positives_per_image": {
+            "value": 0.6125,
+            "low": 0.35935288915094343,
+            "high": 0.7861105169340463
+          }
+        },
+        "ms_per_image": {
+          "mean": 583.82474375,
+          "p50": 579.4665,
+          "p95": 678.4137999999998
+        }
+      }
+    }
+  }
+}
