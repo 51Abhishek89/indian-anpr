@@ -1,5 +1,7 @@
 # Data
 
+Licence alternatives for a public release: see `DATA_LICENCE_OPTIONS.md`.
+
 All counts below come from `results/`. The files are named next to each table.
 
 ## Choice

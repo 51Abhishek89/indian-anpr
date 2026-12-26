@@ -1,0 +1,88 @@
+{
+  "phash_max_distance": 10,
+  "datasets": {
+    "bapatla": {
+      "images": 1700,
+      "unique_md5": 1691,
+      "images_matching_saisirishan": 618,
+      "images_with_camera_exif": 209,
+      "camera_exif_and_not_matching": 209,
+      "label_rows": 1700,
+      "images_with_a_label_row": 1696,
+      "images_with_valid_text": 1479,
+      "unique_valid_plates": 1145,
+      "valid_text_images_not_matching_saisirishan": 872,
+      "camera_exif_images_with_valid_text": 206,
+      "by_series": {
+        "state_named": {
+          "images": 597,
+          "matching_saisirishan": 596,
+          "camera_exif": 0,
+          "ap_plates": 38,
+          "own_with_valid_text": 1
+        },
+        "C": {
+          "images": 246,
+          "matching_saisirishan": 21,
+          "camera_exif": 0,
+          "ap_plates": 2,
+          "own_with_valid_text": 39
+        },
+        "y": {
+          "images": 857,
+          "matching_saisirishan": 1,
+          "camera_exif": 209,
+          "ap_plates": 830,
+          "own_with_valid_text": 832
+        }
+      }
+    },
+    "datacluster": {
+      "images": 47,
+      "unique_md5": 47,
+      "images_matching_saisirishan": 0,
+      "images_with_camera_exif": 44,
+      "camera_exif_and_not_matching": 44,
+      "images_with_box_file": 47,
+      "boxes": 52,
+      "boxes_with_text": 25
+    },
+    "deepakat": {
+      "images": 160,
+      "unique_md5": 160,
+      "images_matching_saisirishan": 0,
+      "images_with_camera_exif": 0,
+      "camera_exif_and_not_matching": 0,
+      "images_with_box_file": 160,
+      "boxes": 261
+    },
+    "gujarat": {
+      "images": 355,
+      "unique_md5": 354,
+      "images_matching_saisirishan": 0,
+      "images_with_camera_exif": 0,
+      "camera_exif_and_not_matching": 0,
+      "images_with_box_file": 355,
+      "boxes": 359
+    },
+    "tkm": {
+      "images": 410,
+      "unique_md5": 410,
+      "images_matching_saisirishan": 0,
+      "images_with_camera_exif": 287,
+      "camera_exif_and_not_matching": 287,
+      "images_with_box_file": 115,
+      "boxes": 233
+    },
+    "witvix": {
+      "images": 471,
+      "unique_md5": 471,
+      "images_matching_saisirishan": 1,
+      "images_with_camera_exif": 0,
+      "camera_exif_and_not_matching": 0,
+      "images_with_box_file": 470,
+      "boxes": 589,
+      "boxes_with_text": 589
+    }
+  }
+}

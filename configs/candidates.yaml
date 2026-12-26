@@ -1,0 +1,22 @@
+# Licence-friendly candidates checked before choosing training data for release.
+# Each goes in data/raw/candidates/<key>/. Licences are as stated by the uploader.
+datasets:
+  bapatla:
+    source: https://zenodo.org/records/13954136
+    archive_md5: e0a3d1e121f52806abb65248c8b86149
+    stated_licence: CC BY 4.0
+  datacluster:
+    source: kaggle:dataclusterlabs/indian-number-plates-dataset
+    stated_licence: CC0 1.0 on Kaggle, CC BY-NC-ND 4.0 on Hugging Face
+  deepakat:
+    source: kaggle:deepakat002/indian-vehicle-number-plate-yolo-annotation
+    stated_licence: CC0 1.0
+  gujarat:
+    source: kaggle:paneraghanshyam/gujarat-vehicle-number-plates-yolo-ready
+    stated_licence: Apache 2.0
+  tkm:
+    source: kaggle:tkm22092/indian-number-plate-images
+    stated_licence: CC0 1.0
+  witvix:
+    source: kaggle:witvixsystem/indian-truck-license-plates-sample
+    stated_licence: CC BY-NC 4.0

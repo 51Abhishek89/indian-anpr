@@ -76,3 +76,21 @@ through one function, `load_rgb`.
 
 **Interview question.** Boxes look right in the labelling tool and rotated 90
 degrees in your training loader. Why?
+
+## 5. Data provenance
+
+**Concept.** A licence tag is a claim by the uploader. It only holds if the
+uploader owned the images.
+
+**Checks used here.** Camera EXIF, consistency of place and style, file naming
+schemes, and perceptual-hash overlap with older public datasets.
+
+**What it caught.** A CC BY 4.0 record in which one file series duplicated an
+older NC-ND dataset and another was foreign web photos.
+
+**Pitfall.** Combining datasets without de-duplicating across them. The same photo
+can then be in training (from one dataset) and test (from another), which is
+leakage even though each dataset looks clean alone.
+
+**Interview question.** You merge five public datasets and accuracy jumps. What
+do you check before believing it?

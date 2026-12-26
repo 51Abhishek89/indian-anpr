@@ -17,8 +17,8 @@ Goals: (1) genuinely learn, (2) show rigorous ML practice, (3) ship a deployed d
 6. Code quality: type hints, small modules, pytest for all non-model logic, ruff, pre-commit, and a GitHub Actions CI job (lint + tests, CPU only).
 7. Work in checkpoints. After each phase, stop, summarize what you built, show the results table, and tell me exactly what I must run (especially on Colab/Kaggle) before you continue. Do not start the next phase until I confirm.
 8. Document licences: dataset licences, and the Ultralytics AGPL-3.0 implications if used.
-9. Privacy and ethics: public datasets only. README must include an "Ethics and limitations" section.
+9. Privacy and ethics: public datasets only, with one exception: the owner's own vehicle photos may be used for private evaluation only. Keep them in data/private/ (gitignored). Never commit or publish them, crops of them, their plate text or their metadata (EXIF GPS), never upload them to any service, and never use them for training. Only aggregate metrics computed on them may be reported. README must include an "Ethics and limitations" section.
 10. Writing style in docs: plain, direct, no marketing fluff, no em dashes.
 11. Maintain docs/PROGRESS.md at all times: current phase, decisions made and why, open questions, exact next steps. Update it before every checkpoint stop so a fresh session can resume from CLAUDE.md + PROGRESS.md alone.
-12. Secrets: never read, print, log or commit credentials (Kaggle token, GitHub token, HF token). They live in ~/.kaggle/kaggle.json or environment variables. Keep .env and kaggle.json in .gitignore. If a step needs a credential, tell me what to set up and wait.
+12. Secrets: never read, print, log or commit credentials (Kaggle token, GitHub token, HF token). They live in ~/.kaggle/access_token or ~/.kaggle/kaggle.json or environment variables. Keep .env and kaggle.json in .gitignore. If a step needs a credential, tell me what to set up and wait.
 13. Git: commit locally after each phase with a clear message, but do NOT run git push. I will push myself.

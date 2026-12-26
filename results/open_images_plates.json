@@ -1,0 +1,18 @@
+{
+  "class": "Vehicle registration plate",
+  "class_id": "/m/01jfm_",
+  "splits": {
+    "train": {
+      "boxes": 7852,
+      "images": 5368
+    },
+    "validation": {
+      "boxes": 987,
+      "images": 724
+    },
+    "test": {
+      "boxes": 2843,
+      "images": 2065
+    }
+  }
+}

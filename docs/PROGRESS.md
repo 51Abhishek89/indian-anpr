@@ -2,8 +2,8 @@
 
 ## Current phase
 
-Phase 0 (setup and data) is complete. **Waiting for the owner to confirm before
-Phase 1.**
+Phase 0 follow-up is complete. **Stopped. Do not start Phase 1** until the owner
+decides the data question below and confirms.
 
 ## Done
 
@@ -11,6 +11,10 @@ Phase 1.**
 - Dataset audit, choice, label review, de-duplication, group splits.
 - EDA notebook `notebooks/01_eda.ipynb`, charts in `results/eda/`.
 - CI has not run on GitHub yet (nothing pushed).
+- Licence search and audit of alternatives: `docs/DATA_LICENCE_OPTIONS.md`.
+- Label checking tool: `scripts/check_labels.py` (tested by script, not yet used
+  by the owner).
+- CLAUDE.md rule 9 now allows the owner's own photos for private evaluation.
 
 ## Decisions
 
@@ -24,30 +28,52 @@ Phase 1.**
 | Splits store MD5 only | No plate numbers or licensed content in git. |
 | No dataset images in git | CC BY-NC-ND 4.0. |
 | `.gitignore` `data/` changed to `/data/` | The old pattern also ignored `src/anpr/data/`. |
+| Owner: NC-ND is not acceptable for the released model | Public demo with published weights is required. |
+| Owner: will hand-check val and test text labels before Phase 3 | Removes label noise from OCR metrics. |
+| Owner: will take 50 to 100 vehicle photos | External test set, private, in `data/private/`. |
+| Label checks stored in `data/labels/`, not committed | They contain plate numbers. Back the file up. |
 
-## Open questions for the owner
+## Open question for the owner (blocks Phase 1)
 
-1. Is the NC-ND licence acceptable? Failure galleries (Phase 1 onwards) would stay
-   local, and demo example images must come from elsewhere.
-2. Will you hand-check the val and test text labels (494 images) before Phase 3?
-3. Do you want an external test set (DataCluster sample or your own photos of
-   vehicles) to measure generalisation? It needs a licence and privacy check.
-4. An empty file named `python` is in the repo root, untracked. Delete it if it
-   was created by mistake.
-5. `CLAUDE.md` has an uncommitted edit of yours. It was left out of the Phase 0
-   commit.
+Accept the recommendation in `docs/DATA_LICENCE_OPTIONS.md`?
 
-## Next steps (Phase 1, classical baseline, CPU only)
+- Train released models only on Open Images, tkm, gujarat, deepakat, the Bapatla
+  `y` series and synthetic data.
+- Keep saisirishan as a local benchmark only.
+- Draw boxes on about 830 Bapatla images (owner time).
+- Sub-question: is a non-commercial release acceptable? If yes, witvix could also
+  be trained on.
 
-1. Add `scikit-learn` and `mlflow` (pinned).
-2. Contour-based localiser; set aspect and area limits from
-   `results/eda/train_box_quantiles.csv` (train only).
-3. HOG + SVM verifier: positives from train boxes, negatives from train
-   background; group cross-validation using the `group` column.
-4. Tune on val. Report detection rate at IoU >= 0.5, precision, recall, false
-   positives per image, ms per image. Skip the 2 `box_valid = False` images.
-5. Gallery of 20 failures grouped by cause, saved under `data/processed/`.
-6. Keep test untouched until the final report of the phase.
+Also open: an empty file named `python` is in the repo root, untracked.
+
+## Owner tasks
+
+1. Hand-check labels (can be done now; saisirishan val and test stay in use as a
+   benchmark whichever option is chosen):
+
+   ```powershell
+   python scripts/check_labels.py
+   python scripts/check_labels.py --summary
+   ```
+
+2. Take 50 to 100 vehicle photos into `data/private/`. Vary distance, angle, night
+   and day. Do not reuse the same vehicle many times. They are not needed until
+   Phase 3 or 4.
+
+## Next steps after the decision
+
+If the switch is accepted (Phase 0b, before Phase 1):
+
+1. Download scripts for Open Images plate images with per-image attribution, and
+   for the Zenodo archive with its MD5 check.
+2. Index all permissive sources; de-duplicate across sources and against
+   saisirishan.
+3. New group splits (group by source, video, plate text, hash).
+4. Box annotation tool for the Bapatla `y` series.
+5. New EDA, then Phase 1 (contour localiser, HOG + SVM, CPU only; add
+   `scikit-learn` and `mlflow`).
+
+If it is rejected: start Phase 1 on the existing splits, and publish no weights.
 
 ## How to resume
 
