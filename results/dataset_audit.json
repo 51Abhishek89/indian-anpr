@@ -1,0 +1,40 @@
+{
+  "saisirishan": {
+    "images": 1698,
+    "unique_images_by_md5": 1651,
+    "exact_duplicate_groups": 47,
+    "duplicate_groups_with_different_text": 0,
+    "duplicate_groups_with_different_box": 47,
+    "images_without_label": 2,
+    "labels_without_image": 1,
+    "boxes": 1696,
+    "boxes_per_file": {
+      "1": 1696
+    },
+    "invalid_boxes": 0,
+    "xml_size_mismatches": 4,
+    "has_plate_text": true,
+    "text_matches_indian_format": 1583,
+    "unique_valid_plates": 900,
+    "valid_plates_seen_more_than_once": 204
+  },
+  "kedarsai": {
+    "images": 2083,
+    "unique_images_by_md5": 1132,
+    "exact_duplicate_groups": 951,
+    "images_without_label": 62,
+    "boxes": 2168,
+    "boxes_per_file": {
+      "1": 1911,
+      "2": 98,
+      "3": 2,
+      "4": 5,
+      "5": 1,
+      "6": 2,
+      "7": 1,
+      "11": 1
+    },
+    "invalid_boxes": 0,
+    "has_plate_text": false
+  }
+}

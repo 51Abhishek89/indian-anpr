@@ -1,0 +1,28 @@
+seed: 42
+raw_dir: data/raw
+results_dir: results
+splits_dir: splits
+
+datasets:
+  saisirishan:
+    kaggle_ref: saisirishan/indian-vehicle-dataset
+    role: primary
+  kedarsai:
+    kaggle_ref: kedarsai/indian-license-plates-with-labels
+    role: audit_only  # rejected, see docs/DATA.md
+
+dedup:
+  # Maximum Hamming distance between 64-bit perceptual hashes to treat two
+  # images as near-duplicates. Checked by eye, see docs/DATA.md.
+  phash_max_distance: 10
+
+labels:
+  # Content hashes of images whose box is visibly wrong. Kept out of detection.
+  bad_boxes:
+    - 6570dcb6bbc85b6ff9eb98ba9e2f452f
+    - c83a0c26fe481d4f2e0b180797fb1097
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

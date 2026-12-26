@@ -1,0 +1,4 @@
+split,google,olx,video
+test,59,90,98
+train,276,421,458
+val,59,90,98

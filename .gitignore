@@ -4,11 +4,12 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 kaggle.json
-data/
-weights/
+/data/
+/weights/
 *.pt
 *.onnx
 mlruns/
 results/**/*.mp4
 .DS_Store
 access_token
+*.egg-info/

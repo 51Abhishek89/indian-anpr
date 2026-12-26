@@ -1,0 +1,25 @@
+{
+  "sample_size": 200,
+  "verdicts": {
+    "ok": 188,
+    "text_wrong": 7,
+    "unreadable": 5
+  },
+  "by_source": {
+    "google": {
+      "ok": 48,
+      "text_wrong": 1,
+      "unreadable": 1
+    },
+    "olx": {
+      "ok": 71,
+      "text_wrong": 4,
+      "unreadable": 1
+    },
+    "video": {
+      "ok": 69,
+      "unreadable": 3,
+      "text_wrong": 2
+    }
+  }
+}
