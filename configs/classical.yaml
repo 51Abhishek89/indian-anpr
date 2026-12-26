@@ -1,0 +1,37 @@
+seed: 42
+
+# Images are shrunk (never enlarged) so the longer side is at most this.
+work_max_side: 1024
+max_candidates: 300
+# Candidate shape limits are these quantiles of the *training* plate boxes.
+limit_quantiles: [0.01, 0.99]
+
+localiser_grid:  # chosen by candidate recall on saisirishan val
+  methods: [canny, adaptive, morph, all]
+  bilateral: [true, false]
+  close_width: [9, 17]
+
+hog:
+  window: [128, 32]  # width, height
+
+samples:
+  min_plate_width: 40
+  min_plate_height: 12
+  max_positives: 5000
+  jitter_copies: 1  # extra shifted and rescaled copy of each positive
+  max_negatives: 10000
+  negative_max_iou: 0.1
+  hard_negatives_per_image: 3
+
+svm:
+  cv_folds: 5  # GroupKFold, scored by average precision
+  grid:
+    - {kernel: linear, C: [0.001, 0.01, 0.1]}
+    - {kernel: rbf, C: [2.0, 10.0], gamma: [scale]}
+
+threshold_grid:  # chosen by F1 at IoU 0.5 on saisirishan val
+  score: [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  nms_iou: [0.1, 0.3, 0.5]
+  baseline_top_k: [1, 2, 3, 5, 10]  # localiser without verifier
+
+gallery_size: 20

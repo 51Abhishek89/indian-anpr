@@ -1,0 +1,9 @@
+method,verifier,detection_rate,precision,recall,false_positives_per_image,f1,top_k,nms_iou,score_threshold
+canny,localiser_only,0.1498,0.015,0.1498,9.8502,0.0272,10.0,0.5,
+canny,with_svm,0.668,0.8128,0.668,0.1538,0.7333,,0.1,1.0
+adaptive,localiser_only,0.17,0.017,0.17,9.83,0.0309,10.0,0.1,
+adaptive,with_svm,0.6721,0.8737,0.6721,0.0972,0.7597,,0.1,1.0
+morph,localiser_only,0.1741,0.087,0.1741,1.8259,0.1161,2.0,0.1,
+morph,with_svm,0.4413,0.7956,0.4413,0.1134,0.5677,,0.1,0.5
+all,localiser_only,0.1296,0.013,0.1296,9.8704,0.0236,10.0,0.3,
+all,with_svm,0.7611,0.821,0.7611,0.166,0.7899,,0.1,1.0

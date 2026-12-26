@@ -1,0 +1,12 @@
+{
+  "positives": 5000,
+  "negatives": 10000,
+  "best_params": {
+    "C": 10.0,
+    "gamma": "scale",
+    "kernel": "rbf"
+  },
+  "cv_average_precision": 0.9855183147529187,
+  "support_vectors": 4066,
+  "model_size_mb": 27.91
+}
