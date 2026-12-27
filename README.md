@@ -33,8 +33,8 @@ timed. Source: `results/classical_detection.json`.
 | deepakat (one camera) (160 / 260 / 35) | HOG + SVM | 0.194 (0.097 to 0.262) | 0.240 (0.179 to 0.306) | 0.119 (0.059 to 0.169) | 0.61 (0.36 to 0.79) | 579 / 678 |
 | tkm (val) (115 / 233 / 9) | none | 0.061 (0.000 to 0.087) | 0.006 (0.000 to 0.009) | 0.030 (0.000 to 0.044) | 9.94 (9.91 to 10.00) | 611 / 738 |
 | tkm (val) (115 / 233 / 9) | HOG + SVM | 0.417 (0.237 to 0.597) | 0.781 (0.712 to 0.903) | 0.245 (0.129 to 0.374) | 0.14 (0.05 to 0.20) | 768 / 894 |
-| saisirishan val (used for tuning) (247 / 247 / 151) | none | 0.130 (0.067 to 0.231) | 0.013 (0.007 to 0.023) | 0.130 (0.067 to 0.231) | 9.87 (9.77 to 9.93) | 98 / 470 |
-| saisirishan val (used for tuning) (247 / 247 / 151) | HOG + SVM | 0.761 (0.701 to 0.820) | 0.821 (0.748 to 0.871) | 0.761 (0.701 to 0.820) | 0.17 (0.12 to 0.25) | 245 / 618 |
+| saisirishan val (used for tuning) (246 / 246 / 150) | none | 0.130 (0.072 to 0.232) | 0.013 (0.007 to 0.023) | 0.130 (0.072 to 0.232) | 9.87 (9.77 to 9.93) | 99 / 470 |
+| saisirishan val (used for tuning) (246 / 246 / 150) | HOG + SVM | 0.764 (0.707 to 0.825) | 0.825 (0.755 to 0.875) | 0.764 (0.707 to 0.825) | 0.16 (0.11 to 0.24) | 245 / 618 |
 
 Notes:
 
@@ -45,15 +45,18 @@ Notes:
 - Latency was measured on a laptop with other programs open and little free
   memory. Treat it as indicative.
 
-Missed images on val (59 of 247), from `results/classical_failures.json`.
-24 of the missed plates are under 24 px tall in the original image.
+One val image was removed after the hand label check flagged its box; settings
+were not retuned and the test sets were not rerun.
+
+Missed images on val (58 of 246), from `results/classical_failures.json`.
+23 of the missed plates are under 24 px tall in the original image.
 
 | Cause | Missed images | Median plate height (px) |
 |---|---|---|
 | A good candidate existed, the SVM scored it below the threshold | 21 | 28.0 |
 | Best candidate overlaps the plate but with IoU under 0.5 | 20 | 26.5 |
 | No candidate near the plate | 10 | 62.0 |
-| A larger or shifted box scored higher and NMS removed the good one | 8 | 19.5 |
+| A larger or shifted box scored higher and NMS removed the good one | 7 | 20.0 |
 
 #### Why tkm and deepakat are lower
 
@@ -62,8 +65,8 @@ Per-plate analysis of the frozen detector (`results/classical_domain_gap.json`).
 | | saisirishan val | tkm | deepakat |
 |---|---|---|---|
 | Plates per image | 1.00 | 2.03 | 1.62 |
-| Median plate height x width (px, working scale) | 31 x 98 | 40 x 63 | 18 x 39 |
-| Median plate share of image area | 1.73% | 0.36% | 0.11% |
+| Median plate height x width (px, working scale) | 32 x 98 | 40 x 63 | 18 x 39 |
+| Median plate share of image area | 1.74% | 0.36% | 0.11% |
 | Boxes narrower than 2.5:1 (mostly two-line) | 19% | 85% | 67% |
 | Candidate recall (localiser) | 0.88 | 0.65 | 0.26 |
 | Plates rejected by the SVM | 9% | 41% | 12% |

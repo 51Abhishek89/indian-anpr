@@ -1,30 +1,30 @@
 {
   "note": "sizes are at the detector's working scale",
   "val": {
-    "images": 247,
-    "plates": 247,
+    "images": 246,
+    "plates": 246,
     "plates_per_image": 1.0,
     "median": {
-      "plate_height_px": 31.0,
+      "plate_height_px": 31.5,
       "plate_width_px": 98.0,
-      "area_share": 0.017302506741236394,
-      "aspect": 3.5853658536585367,
-      "contrast": 51.09378783966396
+      "area_share": 0.017357850592840417,
+      "aspect": 3.584349593495935,
+      "contrast": 51.11254044342145
     },
     "share": {
       "below_min_height": 0.0,
       "outside_area_limits": 0.0,
-      "outside_aspect_limits": 0.032388663967611336,
-      "two_line_shape": 0.1862348178137652
+      "outside_aspect_limits": 0.032520325203252036,
+      "two_line_shape": 0.18699186991869918
     },
     "stage_share": {
-      "found": 0.7611336032388664,
-      "verifier_rejected": 0.08502024291497975,
-      "loose_candidate": 0.08097165991902834,
-      "no_candidate": 0.04048582995951417,
-      "suppressed": 0.032388663967611336
+      "found": 0.7642276422764228,
+      "verifier_rejected": 0.08536585365853659,
+      "loose_candidate": 0.08130081300813008,
+      "no_candidate": 0.04065040650406504,
+      "suppressed": 0.028455284552845527
     },
-    "candidate_recall": 0.8785425101214575,
+    "candidate_recall": 0.8780487804878049,
     "by_box_shape": {
       "under_2.5_to_1": {
         "plates": 46,
@@ -32,15 +32,15 @@
         "verifier_rejected": 0.21739130434782608
       },
       "2.5_to_1_and_wider": {
-        "plates": 201,
-        "recall": 0.8059701492537313,
-        "verifier_rejected": 0.05472636815920398
+        "plates": 200,
+        "recall": 0.81,
+        "verifier_rejected": 0.055
       }
     },
     "recall_by_plate_height_px": {
       "under_16": {
-        "plates": 21,
-        "recall": 0.6190476190476191
+        "plates": 20,
+        "recall": 0.65
       },
       "16_to_24": {
         "plates": 69,

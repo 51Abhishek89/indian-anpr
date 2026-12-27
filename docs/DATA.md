@@ -42,12 +42,15 @@ holds both a training and an evaluation image.
 
 | Set | Images | Usable boxes | Valid text | Groups |
 |---|---|---|---|---|
-| val (tuning) | 247 | 247 | 211 | 151 |
+| val (tuning) | 247 | 246 | 211 | 151 |
 | test (detection) | 1402 | 1400 | 1328 | 712 |
 | OCR test (inside test) | 247 | 247 | 223 | 152 |
 
-No group, near-duplicate pair, plate text or video is in both val and test. The
-OCR text counts can change after the hand check.
+No group, near-duplicate pair, plate text or video is in both val and test.
+
+After the hand check (`results/ocr_labels_summary.json`), the OCR test has 245
+plates with text (224 in a valid format) and val has 236 (224 valid). The table
+above shows the counts before the check.
 
 ## Model licences
 

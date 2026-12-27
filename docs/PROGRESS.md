@@ -2,13 +2,25 @@
 
 ## Current phase
 
-**Phase 1 is approved and frozen (no retuning: its test results have been seen).
-Phase 2 is prepared. No training has been run. Waiting for the owner to run the
-Colab trial.**
+**Phase 1 is approved and frozen. The Phase 2 trial has run on Colab. Next: the
+owner runs the grid on Colab. No full training run has finished yet.**
 
 Open item from Phase 1: rerun the timing with at least 1.5 GB free:
-`python scripts/benchmark_latency.py classical` writes `results/latency.json`.
-The timings in `classical_detection.json` were taken with little free memory.
+`python scripts/benchmark_latency.py classical`.
+
+## Decisions on 2026-12-27
+
+- **30 epochs for every grid and ablation run** (was 60). Decided from GPU time
+  only, before any full run. Owner-reported trial estimates for 60 epochs, in
+  hours: n640 1.62, n960 2.65, s640 1.86, s960 3.06. `trial.json` (on Drive) is
+  still to be copied to `results/detector/`.
+- All 494 labels hand-checked: 451 ok, 30 corrected, 12 unreadable, 1 bad box.
+  Corrections go to OCR labels (`scripts/apply_label_checks.py`). They do not
+  change groups or split membership.
+- The bad box is a **val** image. It is excluded from detection evaluation (val
+  now 246). Phase 1 val results were recomputed with the same settings; test
+  results are unaffected. On inspection by the assistant the box looks correct
+  and the original text was what was wrong; owner to confirm the exclusion.
 
 ## Phase 2 design (fixed before training)
 
@@ -16,7 +28,7 @@ The timings in `classical_detection.json` were taken with little free memory.
 |---|---|
 | Models | YOLO26 nano and small, 640 and 960 (`configs/detector.yaml`) |
 | Training data | Open Images train + Gujarat (4944 images, 7021 boxes) |
-| Epochs | 60, patience 15, batch 16, seed 42 |
+| Epochs | 30, patience 15, batch 16, seed 42 |
 | Best epoch and early stopping | saisirishan val |
 | Selection | saisirishan val mAP50-95; a costlier run must win by more than 0.01 |
 | Ablation on the grid winner | no mosaic; no colour jitter; rotation and perspective |
@@ -32,8 +44,7 @@ selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 1. `git push` (the notebook clones the public repo).
 2. Open `https://colab.research.google.com/github/51Abhishek89/indian-anpr/blob/main/notebooks/02_train_detector_colab.ipynb`.
 3. Runtime: T4 GPU. Add secret `KAGGLE_API_TOKEN` and allow notebook access.
-4. Run down to the trial cell. Send the printed hour estimates back before
-   running the grid.
+4. Run the setup cells (GPU check to data export), skip the trial, run the grid.
 
 ## After training (local)
 
@@ -57,7 +68,7 @@ selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 | 95% confidence intervals by resampling groups | `src/anpr/metrics.py` |
 | Replace real plates in tests, no history rewrite | Commit `3635d2d`, already pushed, still has 4. |
 | Delete the bundled `best.pt` unopened | Done. `scripts/download_data.py` deletes such files. |
-| Hand-check val and test labels | In progress by the owner. |
+| Hand-check val and test labels | Done, 494 of 494. |
 | 50 to 100 own photos for private evaluation | Into `data/private/`. |
 
 ## Other decisions

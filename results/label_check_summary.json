@@ -1,0 +1,11 @@
+{
+  "to_check": 494,
+  "checked": 494,
+  "verdicts": {
+    "ok": 451,
+    "corrected": 30,
+    "unreadable": 12,
+    "bad_box": 1
+  },
+  "checked_images_whose_plate_is_in_another_split": 0
+}

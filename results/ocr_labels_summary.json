@@ -1,0 +1,23 @@
+{
+  "ocr_test": {
+    "images": 247,
+    "verdicts": {
+      "ok": 240,
+      "corrected": 5,
+      "unreadable": 2
+    },
+    "with_text": 245,
+    "with_valid_format_text": 224
+  },
+  "val": {
+    "images": 247,
+    "verdicts": {
+      "ok": 211,
+      "corrected": 25,
+      "unreadable": 10,
+      "bad_box": 1
+    },
+    "with_text": 236,
+    "with_valid_format_text": 224
+  }
+}

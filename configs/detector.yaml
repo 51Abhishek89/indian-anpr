@@ -4,7 +4,9 @@ ultralytics_version: "8.4.233"
 
 # Shared by every run.
 train:
-  epochs: 60
+  # 30, not 60: decided 2026-12-27 from the trial's GPU time estimates alone,
+  # before any full run had finished.
+  epochs: 30
   patience: 15
   batch: 16  # fixed so that runs are comparable
   workers: 2  # free Colab has 2 CPU cores

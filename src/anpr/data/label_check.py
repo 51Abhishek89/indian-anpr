@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from anpr.plates import normalise_plate
+from anpr.plates import is_indian_format, normalise_plate
 
 COLUMNS = ["md5", "verdict", "text"]
 
@@ -70,3 +70,26 @@ def summarise(index: pd.DataFrame, checks: Mapping[str, Check]) -> dict:
             len(split_of_text.get(c.text, set())) > 1 for _, c in done
         ),
     }
+
+
+def corrected_labels(index: pd.DataFrame, checks: Mapping[str, Check]) -> pd.DataFrame:
+    """Hand-checked plate text for every row that had to be checked.
+
+    Unreadable plates and bad boxes get no text, so they are left out of OCR
+    scoring. Split membership and detection boxes are not touched. Raises if a row
+    has not been checked.
+    """
+    wanted = rows_to_check(index)
+    missing = sum(md5 not in checks for md5 in wanted["md5"])
+    if missing:
+        raise ValueError(f"{missing} labels are not checked yet")
+    texts = [checks[md5].text for md5 in wanted["md5"]]
+    return pd.DataFrame(
+        {
+            "md5": wanted["md5"].to_list(),
+            "part": ["ocr_test" if t else "val" for t in wanted["ocr_test"].astype(bool)],
+            "verdict": [checks[md5].verdict for md5 in wanted["md5"]],
+            "text": texts,
+            "text_valid": [is_indian_format(t) for t in texts],
+        }
+    )

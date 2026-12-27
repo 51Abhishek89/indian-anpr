@@ -375,8 +375,10 @@ def stage_evaluate(max_seconds: float) -> None:
     }
     for set_name in ["val", "val_tkm", "test", "test_one_camera"]:
         items = sets[set_name]
+        listed = md5("\n".join(i.path.name for i in items).encode()).hexdigest()[:8]
         for name, model in final_detectors().items():
-            rows = _timed_rows(model, items, cache_dir / f"{set_name}_{name}.csv", deadline)
+            cache = cache_dir / f"{set_name}_{name}_{listed}.csv"
+            rows = _timed_rows(model, items, cache, deadline)
             if rows is None:
                 print(f"time budget used up in {set_name} {name}; run again to continue")
                 return

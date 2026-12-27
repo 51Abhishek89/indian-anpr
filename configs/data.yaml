@@ -71,6 +71,7 @@ labels:
   bad_boxes:
     - 6570dcb6bbc85b6ff9eb98ba9e2f452f
     - c83a0c26fe481d4f2e0b180797fb1097
+    - f6b1127ea9cf1d5e38c18d25e8d8cf1e  # val, found by the hand check
 
 # How saisirishan is partitioned first. `val` is used for tuning; `train` and
 # `test` are then merged into the detection test set, and only the original

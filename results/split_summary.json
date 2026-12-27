@@ -4,7 +4,7 @@
   "labelled_files": 1696,
   "exact_duplicates_removed": 47,
   "images": 1649,
-  "images_with_bad_box": 2,
+  "images_with_bad_box": 3,
   "groups": 863,
   "videos": 10,
   "near_duplicate_pairs": 95,
@@ -17,7 +17,7 @@
   "splits": {
     "val": {
       "images": 247,
-      "images_with_usable_box": 247,
+      "images_with_usable_box": 246,
       "with_valid_text": 211,
       "groups": 151,
       "by_source": {

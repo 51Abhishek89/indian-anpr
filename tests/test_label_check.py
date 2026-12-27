@@ -5,6 +5,7 @@ import pytest
 
 from anpr.data.label_check import (
     Check,
+    corrected_labels,
     judge,
     load_checks,
     rows_to_check,
@@ -43,3 +44,17 @@ def test_summary_flags_corrections_that_cross_splits() -> None:
     assert (summary["to_check"], summary["checked"]) == (2, 1)
     assert summary["verdicts"] == {"corrected": 1}
     assert summary["checked_images_whose_plate_is_in_another_split"] == 1
+
+
+def test_corrected_labels_need_every_row_and_drop_unreadable_text() -> None:
+    index = pd.DataFrame(
+        {"md5": ["a", "b", "c"], "split": ["val", "test", "test"], "ocr_test": [False, True, False]}
+    )
+    checks = {"a": Check("unreadable", ""), "b": Check("corrected", "XX09YZ1234")}
+    result = corrected_labels(index, checks)
+    assert result["md5"].to_list() == ["a", "b"]
+    assert result["part"].to_list() == ["val", "ocr_test"]
+    assert result["text"].to_list() == ["", "XX09YZ1234"]
+    assert result["text_valid"].to_list() == [False, True]
+    with pytest.raises(ValueError):
+        corrected_labels(index, {"a": checks["a"]})
