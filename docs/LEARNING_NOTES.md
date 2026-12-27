@@ -190,3 +190,52 @@ difference.
 
 **Interview question.** You have 115 images from 9 videos. How much do you trust
 the interval?
+
+## 11. Error analysis by slice
+
+**Concept.** One average hides where a model fails. Split the errors by plate
+size, shape and pipeline stage.
+
+**Intuition.** Comparing the same slice across datasets separates causes: if
+narrow boxes do badly on every set, shape matters on its own.
+
+**Pitfall.** Treating an association as a cause, and tuning on a test set after
+looking at its failures.
+
+**Interview question.** Recall drops from 0.76 to 0.12 on a new camera. How do
+you find out why?
+
+## 12. Average precision
+
+**Concept.** Rank all detections by score. After each one, compute precision and
+recall. AP is the area under that curve, here the mean of the best precision at
+101 recall levels. mAP50-95 averages AP over IoU thresholds 0.50 to 0.95.
+
+**Why both.** AP50 asks "was the plate found". AP50-95 also rewards tight boxes,
+which matters for the OCR crop.
+
+**Pitfall.** AP needs low-confidence detections. Computing it after applying the
+operating threshold cuts the curve short and lowers the score.
+
+**Interview question.** Two detectors have equal AP50 but different AP50-95. What
+differs?
+
+## 13. Measuring latency
+
+**Method.** Fixed images, fixed thread count, warm-up, several passes, report p50
+and p95, and include preprocessing and NMS.
+
+**Pitfall.** Timing with little free memory (swapping), or timing only the
+network and not the rest of the pipeline.
+
+**Interview question.** p50 is 80 ms and p95 is 400 ms. What would you check?
+
+## 14. Resuming training
+
+**Concept.** Weights alone are not enough. Optimiser state, epoch, the average of
+weights, the best score and the early stopping counter must be restored, or the
+learning rate schedule and stopping behave differently.
+
+**Pitfall.** Saving only to the VM disk, which is lost on disconnect.
+
+**Interview question.** What changes if you restart from the weights only?

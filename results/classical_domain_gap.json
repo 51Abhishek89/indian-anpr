@@ -1,0 +1,170 @@
+{
+  "note": "sizes are at the detector's working scale",
+  "val": {
+    "images": 247,
+    "plates": 247,
+    "plates_per_image": 1.0,
+    "median": {
+      "plate_height_px": 31.0,
+      "plate_width_px": 98.0,
+      "area_share": 0.017302506741236394,
+      "aspect": 3.5853658536585367,
+      "contrast": 51.09378783966396
+    },
+    "share": {
+      "below_min_height": 0.0,
+      "outside_area_limits": 0.0,
+      "outside_aspect_limits": 0.032388663967611336,
+      "two_line_shape": 0.1862348178137652
+    },
+    "stage_share": {
+      "found": 0.7611336032388664,
+      "verifier_rejected": 0.08502024291497975,
+      "loose_candidate": 0.08097165991902834,
+      "no_candidate": 0.04048582995951417,
+      "suppressed": 0.032388663967611336
+    },
+    "candidate_recall": 0.8785425101214575,
+    "by_box_shape": {
+      "under_2.5_to_1": {
+        "plates": 46,
+        "recall": 0.5652173913043478,
+        "verifier_rejected": 0.21739130434782608
+      },
+      "2.5_to_1_and_wider": {
+        "plates": 201,
+        "recall": 0.8059701492537313,
+        "verifier_rejected": 0.05472636815920398
+      }
+    },
+    "recall_by_plate_height_px": {
+      "under_16": {
+        "plates": 21,
+        "recall": 0.6190476190476191
+      },
+      "16_to_24": {
+        "plates": 69,
+        "recall": 0.7681159420289855
+      },
+      "24_to_40": {
+        "plates": 58,
+        "recall": 0.7758620689655172
+      },
+      "40_and_over": {
+        "plates": 99,
+        "recall": 0.7777777777777778
+      }
+    }
+  },
+  "val_tkm": {
+    "images": 115,
+    "plates": 233,
+    "plates_per_image": 2.026086956521739,
+    "median": {
+      "plate_height_px": 40.192,
+      "plate_width_px": 63.488,
+      "area_share": 0.003616666666666667,
+      "aspect": 1.533527696793003,
+      "contrast": 82.7975028004418
+    },
+    "share": {
+      "below_min_height": 0.0815450643776824,
+      "outside_area_limits": 0.05150214592274678,
+      "outside_aspect_limits": 0.008583690987124463,
+      "two_line_shape": 0.8454935622317596
+    },
+    "stage_share": {
+      "verifier_rejected": 0.40772532188841204,
+      "found": 0.2446351931330472,
+      "no_candidate": 0.19313304721030042,
+      "loose_candidate": 0.15450643776824036
+    },
+    "candidate_recall": 0.6523605150214592,
+    "by_box_shape": {
+      "under_2.5_to_1": {
+        "plates": 197,
+        "recall": 0.19796954314720813,
+        "verifier_rejected": 0.467005076142132
+      },
+      "2.5_to_1_and_wider": {
+        "plates": 36,
+        "recall": 0.5,
+        "verifier_rejected": 0.08333333333333333
+      }
+    },
+    "recall_by_plate_height_px": {
+      "under_16": {
+        "plates": 54,
+        "recall": 0.018518518518518517
+      },
+      "16_to_24": {
+        "plates": 20,
+        "recall": 0.35
+      },
+      "24_to_40": {
+        "plates": 41,
+        "recall": 0.2926829268292683
+      },
+      "40_and_over": {
+        "plates": 118,
+        "recall": 0.3135593220338983
+      }
+    }
+  },
+  "test_one_camera": {
+    "images": 160,
+    "plates": 260,
+    "plates_per_image": 1.625,
+    "median": {
+      "plate_height_px": 17.6,
+      "plate_width_px": 39.46666666666667,
+      "area_share": 0.0011330536265432099,
+      "aspect": 2.263157894736842,
+      "contrast": 52.62200305105601
+    },
+    "share": {
+      "below_min_height": 0.023076923076923078,
+      "outside_area_limits": 0.0,
+      "outside_aspect_limits": 0.0,
+      "two_line_shape": 0.6692307692307692
+    },
+    "stage_share": {
+      "loose_candidate": 0.4576923076923077,
+      "no_candidate": 0.28076923076923077,
+      "verifier_rejected": 0.11923076923076924,
+      "found": 0.11923076923076924,
+      "suppressed": 0.023076923076923078
+    },
+    "candidate_recall": 0.26153846153846155,
+    "by_box_shape": {
+      "under_2.5_to_1": {
+        "plates": 174,
+        "recall": 0.05172413793103448,
+        "verifier_rejected": 0.12643678160919541
+      },
+      "2.5_to_1_and_wider": {
+        "plates": 86,
+        "recall": 0.2558139534883721,
+        "verifier_rejected": 0.10465116279069768
+      }
+    },
+    "recall_by_plate_height_px": {
+      "under_16": {
+        "plates": 106,
+        "recall": 0.05660377358490566
+      },
+      "16_to_24": {
+        "plates": 80,
+        "recall": 0.2
+      },
+      "24_to_40": {
+        "plates": 65,
+        "recall": 0.1076923076923077
+      },
+      "40_and_over": {
+        "plates": 9,
+        "recall": 0.2222222222222222
+      }
+    }
+  }
+}

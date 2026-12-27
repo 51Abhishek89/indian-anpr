@@ -104,3 +104,83 @@ def group_bootstrap(
         }
         for name, values in resampled.items()
     }
+
+
+AP_THRESHOLDS = np.round(np.arange(0.5, 1.0, 0.05), 2)
+
+
+def match_flags(truth: np.ndarray, boxes: np.ndarray, scores: np.ndarray) -> np.ndarray:
+    """(detections, thresholds) booleans: is the detection a true positive?"""
+    flags = np.zeros((len(boxes), len(AP_THRESHOLDS)), dtype=bool)
+    overlaps = iou_matrix(boxes, truth)
+    order = np.argsort(-np.asarray(scores), kind="stable")
+    for column, threshold in enumerate(AP_THRESHOLDS):
+        free = np.ones(overlaps.shape[1], dtype=bool)
+        for i in order:
+            if not free.any():
+                break
+            best = int(np.argmax(np.where(free, overlaps[i], -1.0)))
+            if overlaps[i, best] >= threshold:
+                flags[i, column], free[best] = True, False
+    return flags
+
+
+def _ap(flags: np.ndarray, weights: np.ndarray, truths: float) -> np.ndarray:
+    """101-point interpolated AP per threshold. Rows are sorted by score."""
+    if truths == 0 or len(flags) == 0:
+        return np.zeros(flags.shape[1])
+    hits = np.cumsum(flags * weights[:, None], axis=0)
+    seen = np.maximum(np.cumsum(weights), 1e-12)[:, None]
+    recall, precision = hits / truths, hits / seen
+    envelope = np.maximum.accumulate(precision[::-1], axis=0)[::-1]
+    points = np.linspace(0, 1, 101)
+    result = np.zeros(flags.shape[1])
+    for column in range(flags.shape[1]):
+        index = np.searchsorted(recall[:, column], points, side="left")
+        reached = index < len(recall)
+        result[column] = envelope[index[reached], column].sum() / len(points)
+    return result
+
+
+def average_precision(
+    truths: Sequence[np.ndarray],
+    detections: Sequence[tuple[np.ndarray, np.ndarray]],
+    groups: Sequence,
+    samples: int = 2000,
+    confidence: float = 0.95,
+    seed: int = 0,
+) -> dict[str, dict[str, float]]:
+    """AP50 and AP50-95 over all images, with group bootstrap intervals.
+
+    `detections` holds (boxes, scores) per image.
+    """
+    _, inverse = np.unique(np.asarray(groups), return_inverse=True)
+    flags = np.vstack([match_flags(t, b, s) for t, (b, s) in zip(truths, detections, strict=True)])
+    scores = np.concatenate([np.asarray(s, dtype=float) for _, s in detections])
+    owner = np.concatenate(
+        [np.full(len(s), g) for g, (_, s) in zip(inverse, detections, strict=True)]
+    )
+    owner = owner.astype(int)
+    order = np.argsort(-scores, kind="stable")
+    flags, owner = flags[order], owner[order]
+    per_group = np.zeros(inverse.max() + 1)
+    np.add.at(per_group, inverse, [len(t) for t in truths])
+
+    rng = np.random.default_rng(seed)
+    values = np.zeros((samples, 2))
+    for i in range(samples):
+        times = np.bincount(
+            rng.integers(0, len(per_group), len(per_group)), minlength=len(per_group)
+        )
+        ap = _ap(flags, times[owner].astype(float), float((times * per_group).sum()))
+        values[i] = ap[0], ap.mean()
+    ap = _ap(flags, np.ones(len(flags)), float(per_group.sum()))
+    tail = 100 * (1 - confidence) / 2
+    return {
+        name: {
+            "value": float(value),
+            "low": float(np.percentile(values[:, k], tail)),
+            "high": float(np.percentile(values[:, k], 100 - tail)),
+        }
+        for k, (name, value) in enumerate([("map50", ap[0]), ("map50_95", ap.mean())])
+    }

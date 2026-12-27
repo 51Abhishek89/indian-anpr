@@ -4,7 +4,7 @@ Kaggle datasets use the Kaggle CLI, which reads its own credentials. This script
 never touches them. Open Images has its own script. Model weight files that come
 bundled with a dataset are deleted unopened.
 
-Usage: python scripts/download_data.py [--all]
+Usage: python scripts/download_data.py [--all] [--only NAME ...]
 """
 
 import argparse
@@ -33,9 +33,12 @@ def fetch_zenodo(spec: dict, target: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all", action="store_true", help="also fetch audit-only datasets")
+    parser.add_argument("--only", nargs="+", help="dataset names from configs/data.yaml")
     args = parser.parse_args()
     config = load_config()
     for name, spec in config["datasets"].items():
+        if args.only and name not in args.only:
+            continue
         if spec.get("audit_only") and not args.all:
             continue
         target = REPO_ROOT / config["raw_dir"] / spec["dir"]

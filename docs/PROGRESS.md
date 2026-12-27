@@ -2,21 +2,47 @@
 
 ## Current phase
 
-**Phase 1 (classical baseline) is complete. Stopped at its checkpoint. Do not
-start Phase 2 until the owner confirms.** Results: `README.md`,
-`results/classical_*`. Failure gallery (local only):
-`data/processed/failures/sheet.jpg`.
+**Phase 1 is approved and frozen (no retuning: its test results have been seen).
+Phase 2 is prepared. No training has been run. Waiting for the owner to run the
+Colab trial.**
 
-Phase 1 notes:
+Open item from Phase 1: rerun the timing with at least 1.5 GB free:
+`python scripts/benchmark_latency.py classical` writes `results/latency.json`.
+The timings in `classical_detection.json` were taken with little free memory.
 
-- SVM scoring uses one matrix multiplication (`detection/fast_svm.py`). On the 243
-  val images compared, detections were identical to scikit-learn.
-- The first final evaluation was stopped by the system for low memory. It was
-  rerun with the same settings; `evaluate` now saves per image and resumes.
-- Known mismatch: hard negatives were mined with the bilateral filter on; the
-  setting chosen on val has it off.
-- Perspective correction (`detection/rectify.py`) is tested but not part of the
-  evaluated detector. It does not change the detection box; use it before OCR.
+## Phase 2 design (fixed before training)
+
+| Item | Choice |
+|---|---|
+| Models | YOLO26 nano and small, 640 and 960 (`configs/detector.yaml`) |
+| Training data | Open Images train + Gujarat (4944 images, 7021 boxes) |
+| Epochs | 60, patience 15, batch 16, seed 42 |
+| Best epoch and early stopping | saisirishan val |
+| Selection | saisirishan val mAP50-95; a costlier run must win by more than 0.01 |
+| Ablation on the grid winner | no mosaic; no colour jitter; rotation and perspective |
+| Test sets | local, once: `scripts/evaluate_detector.py` |
+| Latency | `scripts/benchmark_latency.py`, same laptop and method for both detectors |
+| Ultralytics | 8.4.233 (two weeks old at pinning; analytics turned off) |
+
+deepakat failures were inspected (analysis the owner asked for). The grid and
+selection rule do not use it. The tilt variant is motivated by tkm, a val set.
+
+## Colab steps
+
+1. `git push` (the notebook clones the public repo).
+2. Open `https://colab.research.google.com/github/51Abhishek89/indian-anpr/blob/main/notebooks/02_train_detector_colab.ipynb`.
+3. Runtime: T4 GPU. Add secret `KAGGLE_API_TOKEN` and allow notebook access.
+4. Run down to the trial cell. Send the printed hour estimates back before
+   running the grid.
+
+## After training (local)
+
+1. Unzip `phase2_results.zip`; copy `detector.pt` to `weights/`, `summary.json`
+   and `trial.json` to `results/detector/`.
+2. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz N`
+3. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz N --conf C`
+4. Still to do in Phase 2: ONNX export, INT8 latency, Bapatla box proposals for
+   the owner to correct, retrain and report the change.
 
 ## Owner decisions (2026-12-26)
 
@@ -58,12 +84,6 @@ are also removed from OCR training data.
 
 1. Add an AGPL-3.0 `LICENSE` file before the demo goes public? (`docs/DATA.md`)
 2. An empty file named `python` may still be in the repo root, untracked.
-
-## Next steps
-
-1. Owner confirms the checkpoint.
-2. Phase 2 (Colab/Kaggle): YOLO nano and small on Open Images + Gujarat, export of
-   the pool to YOLO format, Bapatla box proposals.
 
 ## How to resume
 

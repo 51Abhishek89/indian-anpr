@@ -55,6 +55,27 @@ Missed images on val (59 of 247), from `results/classical_failures.json`.
 | No candidate near the plate | 10 | 62.0 |
 | A larger or shifted box scored higher and NMS removed the good one | 8 | 19.5 |
 
+#### Why tkm and deepakat are lower
+
+Per-plate analysis of the frozen detector (`results/classical_domain_gap.json`).
+
+| | saisirishan val | tkm | deepakat |
+|---|---|---|---|
+| Plates per image | 1.00 | 2.03 | 1.62 |
+| Median plate height x width (px, working scale) | 31 x 98 | 40 x 63 | 18 x 39 |
+| Median plate share of image area | 1.73% | 0.36% | 0.11% |
+| Boxes narrower than 2.5:1 (mostly two-line) | 19% | 85% | 67% |
+| Candidate recall (localiser) | 0.88 | 0.65 | 0.26 |
+| Plates rejected by the SVM | 9% | 41% | 12% |
+| Recall, boxes under 2.5:1 | 0.57 | 0.20 | 0.05 |
+| Recall, boxes 2.5:1 and wider | 0.81 | 0.50 | 0.26 |
+
+- tkm is mostly two-wheelers with two-line plates, often tilted, several per
+  image. The SVM, with a wide 4:1 HOG window, rejects many of them.
+- deepakat is a roadside camera: plates are far smaller, and the contour
+  localiser finds no usable box for most of them.
+- These are associations seen in the data, not controlled experiments.
+
 Deep detector and OCR: TODO (not run yet).
 
 ## Ethics and limitations
