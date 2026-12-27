@@ -71,8 +71,11 @@ def collect(raw: Path) -> dict[str, dict[str, tuple[Path, list]]]:
 
 def export(raw: Path, out: Path) -> dict[str, dict[str, int]]:
     """Write images/, labels/, data.yaml (val) and data_tkm.yaml. Returns counts."""
+    found = collect(raw)
+    for folder in ("images", "labels"):  # no files left over from an earlier export
+        shutil.rmtree(out / folder, ignore_errors=True)
     counts = {}
-    for split, items in collect(raw).items():
+    for split, items in found.items():
         images, labels = out / "images" / split, out / "labels" / split
         images.mkdir(parents=True, exist_ok=True)
         labels.mkdir(parents=True, exist_ok=True)
