@@ -2,11 +2,33 @@
 
 ## Current phase
 
-**Phase 1 is approved and frozen. The Phase 2 trial has run on Colab. Next: the
-owner runs the grid on Colab. No full training run has finished yet.**
+**Phase 1 is approved and frozen. Phase 2: the grid finished on Colab and n640 won
+by the fixed rule (owner report, 2026-12-29). Next: the owner runs the ablation on
+Kaggle. No ablation result exists yet.**
 
 Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 `python scripts/benchmark_latency.py classical`.
+
+## Decisions on 2026-12-29
+
+- Colab hit its GPU limit during the ablation, so all three ablation runs are done
+  from scratch on Kaggle (`notebooks/02_ablation_kaggle.ipynb`). Partial Colab
+  ablation runs are not used.
+- Same data, seed, batch, epochs, Ultralytics 8.4.233 and one T4. The n640
+  baseline was trained on Colab, so torch and other library versions may differ
+  between it and the ablation runs. The final table prints both.
+
+## Kaggle steps (ablation)
+
+1. Download `summary.json` from the Drive folder `indian-anpr/detector/` to
+   `results/detector/summary.json` and commit it. It holds the n640 metrics.
+2. `git push`.
+3. On Kaggle: Create > New Notebook > File > Import Notebook > Link, and paste
+   `https://github.com/51Abhishek89/indian-anpr/blob/main/notebooks/02_ablation_kaggle.ipynb`.
+4. Settings: Accelerator GPU T4 x2, Internet on. Add-ons > Secrets: attach
+   `KAGGLE_API_TOKEN`. Add no input datasets.
+5. Save Version > Save & Run All (Commit).
+6. When it has finished, download the version's output into `data/kaggle_ablation/`.
 
 ## Decisions on 2026-12-27
 
@@ -39,20 +61,16 @@ Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 deepakat failures were inspected (analysis the owner asked for). The grid and
 selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 
-## Colab steps
-
-1. `git push` (the notebook clones the public repo).
-2. Open `https://colab.research.google.com/github/51Abhishek89/indian-anpr/blob/main/notebooks/02_train_detector_colab.ipynb`.
-3. Runtime: T4 GPU. Add secret `KAGGLE_API_TOKEN` and allow notebook access.
-4. Run the setup cells (GPU check to data export), skip the trial, run the grid.
-
 ## After training (local)
 
-1. Unzip `phase2_results.zip`; copy `detector.pt` to `weights/`, `summary.json`
-   and `trial.json` to `results/detector/`.
-2. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz N`
-3. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz N --conf C`
-4. Still to do in Phase 2: ONNX export, INT8 latency, Bapatla box proposals for
+1. Copy `ablation.json` and `ablation.csv` from the Kaggle output to
+   `results/detector/`.
+2. Copy the `best.pt` of the selected run to `weights/detector.pt`: from the Kaggle
+   output `detector/runs/<run>/` for an ablation run, from Drive
+   `detector/runs/n640/` if n640 is selected.
+3. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz 640`
+4. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz 640 --conf C`
+5. Still to do in Phase 2: ONNX export, INT8 latency, Bapatla box proposals for
    the owner to correct, retrain and report the change.
 
 ## Owner decisions (2026-12-26)

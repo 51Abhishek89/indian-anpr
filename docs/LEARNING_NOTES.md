@@ -239,3 +239,16 @@ learning rate schedule and stopping behave differently.
 **Pitfall.** Saving only to the VM disk, which is lost on disconnect.
 
 **Interview question.** What changes if you restart from the weights only?
+
+## 15. Ablations split across machines
+
+- **Concept:** an ablation changes one thing and keeps everything else fixed.
+- **Why it matters here:** the baseline ran on Colab and the variants on Kaggle. The
+  seed, data and Ultralytics version match, but torch and augmentation libraries may
+  not, so part of a small difference can come from the environment.
+- **Intuition:** measured difference = effect of the change + seed noise +
+  environment difference. One run per setting cannot separate them.
+- **Pitfall:** reading a gain of about 0.01 mAP50-95 as a real effect. Rerunning the
+  baseline in the same environment, or several seeds, is how to check it.
+- **Interview question:** your variant beats the baseline by 0.012 mAP. How do you
+  know it is not noise?

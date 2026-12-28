@@ -3,13 +3,14 @@
 Stages:
   trial     2 short epochs per grid entry, to estimate the full training time
   grid      nano and small at 640 and 960
-  ablation  augmentation variants of the grid winner
+  ablation  augmentation variants of the grid winner, or of --base
   report    comparison table and the selected model
 
 Checkpoints are copied to --drive after every epoch. Running the same command
 again after a disconnect skips finished runs and resumes the interrupted one.
 
 Usage: python -m anpr.train.detector STAGE --data data/yolo --drive DIR
+       python -m anpr.train.detector ablation ... --base n640 [--variant no_mosaic]
 """
 
 import argparse
@@ -253,11 +254,34 @@ def report(drive: Path) -> None:
     print("selected:", chosen, "" if summary["ablation_complete"] else "(ablation not finished)")
 
 
+def ablation(data: Path, drive: Path, base: str | None, only: str | None) -> None:
+    """Augmentation variants of one grid entry.
+
+    Without `base` the entry is the grid winner found in `drive`, and the summary is
+    rewritten. With `base` no grid result is needed, so none is read or written.
+    """
+    entry = (
+        grid_winner(drive) if base is None else next(e for e in CFG["grid"] if e["name"] == base)
+    )
+    for variant, changes in CFG["ablation"].items():
+        if only is None or variant == only:
+            name = f"{entry['name']}_{variant}"
+            run(name, entry["model"], entry["imgsz"], changes, data, drive)
+    if base is None:
+        report(drive)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["trial", "grid", "ablation", "report"])
     parser.add_argument("--data", type=Path, required=True, help="folder from export_yolo.py")
     parser.add_argument("--drive", type=Path, required=True, help="where checkpoints are kept")
+    parser.add_argument(
+        "--base",
+        choices=[e["name"] for e in CFG["grid"]],
+        help="ablation only: use this grid entry instead of reading the grid winner",
+    )
+    parser.add_argument("--variant", choices=list(CFG["ablation"]), help="ablation only: one run")
     args = parser.parse_args()
     args.drive.mkdir(parents=True, exist_ok=True)
     data = args.data.resolve()
@@ -272,11 +296,7 @@ def main() -> None:
             run(entry["name"], entry["model"], entry["imgsz"], {}, data, args.drive)
         report(args.drive)
     else:
-        winner = grid_winner(args.drive)
-        for variant, changes in CFG["ablation"].items():
-            name = f"{winner['name']}_{variant}"
-            run(name, winner["model"], winner["imgsz"], changes, data, args.drive)
-        report(args.drive)
+        ablation(data, args.drive, args.base, args.variant)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,9 @@
 seed: 42
 ultralytics_version: "8.4.233"
 
+# Checked by the Kaggle notebook before training.
+expected_images: {train: 4944, val: 246, val_tkm: 115}
+
 # Shared by every run.
 train:
   # 30, not 60: decided 2026-12-27 from the trial's GPU time estimates alone,
