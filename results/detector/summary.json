@@ -1,0 +1,119 @@
+{
+  "selection": {
+    "metric": "map50_95",
+    "margin": 0.01
+  },
+  "grid_winner": "n640",
+  "ablation_complete": false,
+  "selected": {
+    "run": "n640",
+    "model": "yolo26n.pt",
+    "imgsz": 640
+  },
+  "runs": {
+    "n640": {
+      "run": "n640",
+      "model": "yolo26n.pt",
+      "imgsz": 640,
+      "changes": {},
+      "metrics": {
+        "val": {
+          "map50": 0.9880889676799586,
+          "map50_95": 0.7335808229434604,
+          "precision": 0.9781966562079735,
+          "recall": 0.991869918699187
+        },
+        "val_tkm": {
+          "map50": 0.7053711352335663,
+          "map50_95": 0.33193237291719463,
+          "precision": 0.8343760212157677,
+          "recall": 0.6523605150214592
+        }
+      },
+      "versions": {
+        "python": "3.13.18",
+        "torch": "2.14.1+cu130",
+        "ultralytics": "8.4.233",
+        "gpu": "Tesla T4"
+      }
+    },
+    "n960": {
+      "run": "n960",
+      "model": "yolo26n.pt",
+      "imgsz": 960,
+      "changes": {},
+      "metrics": {
+        "val": {
+          "map50": 0.9767062740834045,
+          "map50_95": 0.7148751749713531,
+          "precision": 0.9405434165524229,
+          "recall": 0.9645761695708062
+        },
+        "val_tkm": {
+          "map50": 0.770137700079585,
+          "map50_95": 0.3512968367890688,
+          "precision": 0.8118792110368946,
+          "recall": 0.7409031817148085
+        }
+      },
+      "versions": {
+        "python": "3.13.18",
+        "torch": "2.14.1+cu130",
+        "ultralytics": "8.4.233",
+        "gpu": "Tesla T4"
+      }
+    },
+    "s640": {
+      "run": "s640",
+      "model": "yolo26s.pt",
+      "imgsz": 640,
+      "changes": {},
+      "metrics": {
+        "val": {
+          "map50": 0.9863681123905981,
+          "map50_95": 0.7431246699297624,
+          "precision": 0.96699891514258,
+          "recall": 0.9796747967479674
+        },
+        "val_tkm": {
+          "map50": 0.7055458740825787,
+          "map50_95": 0.3273969900908368,
+          "precision": 0.8017915840330637,
+          "recall": 0.6394849785407726
+        }
+      },
+      "versions": {
+        "python": "3.13.18",
+        "torch": "2.14.1+cu130",
+        "ultralytics": "8.4.233",
+        "gpu": "Tesla T4"
+      }
+    },
+    "s960": {
+      "run": "s960",
+      "model": "yolo26s.pt",
+      "imgsz": 960,
+      "changes": {},
+      "metrics": {
+        "val": {
+          "map50": 0.9810885456480875,
+          "map50_95": 0.7410397979348521,
+          "precision": 0.9728670391199646,
+          "recall": 0.975609756097561
+        },
+        "val_tkm": {
+          "map50": 0.7316903654097174,
+          "map50_95": 0.33049285393328787,
+          "precision": 0.84097696094632,
+          "recall": 0.6781115879828327
+        }
+      },
+      "versions": {
+        "python": "3.13.18",
+        "torch": "2.14.1+cu130",
+        "ultralytics": "8.4.233",
+        "gpu": "Tesla T4"
+      }
+    }
+  }
+}
