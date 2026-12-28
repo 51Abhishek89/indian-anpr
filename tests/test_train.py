@@ -6,7 +6,7 @@ import pytest
 
 from anpr.metrics import average_precision, match_flags
 from anpr.train import detector
-from anpr.train.compare import compare, format_table, load_results
+from anpr.train.compare import compare, format_table, load_reference, load_results
 from anpr.train.plan import estimate_hours, next_action, select
 from anpr.train.yolo_data import yolo_lines
 
@@ -58,8 +58,14 @@ def test_ablation_with_base_needs_no_grid_results(tmp_path: Path, monkeypatch) -
     monkeypatch.setattr(detector, "run", lambda *args: calls.append(args[:4]))
     monkeypatch.setattr(detector, "report", lambda _: pytest.fail("report needs the grid"))
     detector.ablation(tmp_path, tmp_path, "n640", None)
-    assert [c[0] for c in calls] == ["n640_no_mosaic", "n640_no_colour", "n640_tilt"]
+    assert [c[0] for c in calls] == [
+        "n640_control",
+        "n640_no_mosaic",
+        "n640_no_colour",
+        "n640_tilt",
+    ]
     assert all(c[1:3] == ("yolo26n.pt", 640) for c in calls)
+    assert calls[0][3] == {}
     calls.clear()
     detector.ablation(tmp_path, tmp_path, "n640", "tilt")
     assert calls == [("n640_tilt", "yolo26n.pt", 640, {"degrees": 10.0, "perspective": 0.0005})]
@@ -70,19 +76,22 @@ def _result(score: float) -> dict:
     return {"metrics": {"val": metrics, "val_tkm": metrics}, "versions": {"gpu": "T4"}}
 
 
-def test_compare_selects_only_when_every_run_is_there(tmp_path: Path) -> None:
+def test_compare_uses_the_control_and_ignores_the_grid_run(tmp_path: Path) -> None:
     selection = {"metric": "map50_95", "margin": 0.01}
     summary = tmp_path / "summary.json"
-    summary.write_text(json.dumps({"runs": {"b": _result(0.50)}}))
-    for name, score in [("b_x", 0.52), ("b_y", 0.505)]:
+    summary.write_text(json.dumps({"runs": {"b": _result(0.90), "b_y": _result(0.99)}}))
+    for name, score in [("b_control", 0.50), ("b_x", 0.52), ("b_y", 0.505)]:
         (tmp_path / name).mkdir()
         (tmp_path / name / "metrics.json").write_text(json.dumps(_result(score)))
-    results = load_results(tmp_path, ["b", "b_x", "b_y"], summary)
-    table = compare("b", ["b_x", "b_y"], results, selection)
-    assert table["selected"] == "b_x"
-    assert table["rows"][1]["delta"] == pytest.approx(0.02)
+    names = ["b_control", "b_x", "b_y"]
+    results = load_results(tmp_path, names)
+    reference = ("b_grid (reference)", load_reference(summary, "b"))
+    table = compare(names[0], names[1:], results, reference, selection)
+    assert table["selected"] == "b_x"  # the far better reference run cannot be chosen
+    assert table["rows"][0]["val_map50"] == 0.90 and "delta" not in table["rows"][0]
+    assert table["rows"][2]["delta"] == pytest.approx(0.02)
 
-    without_base = load_results(tmp_path, ["b", "b_x", "b_y"], tmp_path / "absent.json")
-    table = compare("b", ["b_x", "b_y"], without_base, selection)
-    assert table["selected"] is None and "delta" not in table["rows"][1]
+    del results["b_control"]
+    table = compare(names[0], names[1:], results, ("b_grid (reference)", None), selection)
+    assert table["selected"] is None and "delta" not in table["rows"][2]
     assert "TODO" in format_table(table)

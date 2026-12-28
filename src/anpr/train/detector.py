@@ -10,7 +10,7 @@ Checkpoints are copied to --drive after every epoch. Running the same command
 again after a disconnect skips finished runs and resumes the interrupted one.
 
 Usage: python -m anpr.train.detector STAGE --data data/yolo --drive DIR
-       python -m anpr.train.detector ablation ... --base n640 [--variant no_mosaic]
+       python -m anpr.train.detector ablation ... --base n640 [--variant control|no_mosaic|...]
 """
 
 import argparse
@@ -258,12 +258,15 @@ def ablation(data: Path, drive: Path, base: str | None, only: str | None) -> Non
     """Augmentation variants of one grid entry.
 
     Without `base` the entry is the grid winner found in `drive`, and the summary is
-    rewritten. With `base` no grid result is needed, so none is read or written.
+    rewritten. With `base` no grid result is needed, so none is read or written, and
+    a `control` run (the entry unchanged) comes first, as the baseline trained in the
+    same environment as the variants.
     """
     entry = (
         grid_winner(drive) if base is None else next(e for e in CFG["grid"] if e["name"] == base)
     )
-    for variant, changes in CFG["ablation"].items():
+    variants = CFG["ablation"] if base is None else {"control": {}, **CFG["ablation"]}
+    for variant, changes in variants.items():
         if only is None or variant == only:
             name = f"{entry['name']}_{variant}"
             run(name, entry["model"], entry["imgsz"], changes, data, drive)
@@ -281,8 +284,12 @@ def main() -> None:
         choices=[e["name"] for e in CFG["grid"]],
         help="ablation only: use this grid entry instead of reading the grid winner",
     )
-    parser.add_argument("--variant", choices=list(CFG["ablation"]), help="ablation only: one run")
+    parser.add_argument(
+        "--variant", choices=["control", *CFG["ablation"]], help="ablation only: one run"
+    )
     args = parser.parse_args()
+    if args.variant == "control" and args.base is None:
+        parser.error("--variant control needs --base")
     args.drive.mkdir(parents=True, exist_ok=True)
     data = args.data.resolve()
     if args.stage == "report":

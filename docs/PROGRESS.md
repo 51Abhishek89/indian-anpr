@@ -14,14 +14,19 @@ Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 - Colab hit its GPU limit during the ablation, so all three ablation runs are done
   from scratch on Kaggle (`notebooks/02_ablation_kaggle.ipynb`). Partial Colab
   ablation runs are not used.
-- Same data, seed, batch, epochs, Ultralytics 8.4.233 and one T4. The n640
-  baseline was trained on Colab, so torch and other library versions may differ
-  between it and the ablation runs. The final table prints both.
+- n640 is rerun on Kaggle first, as the control. The three variants are compared
+  with it and the 0.01 margin is applied to it. The Colab n640 result is shown for
+  reference only. n640 stays the grid winner whatever the control scores.
+- If no variant beats the control by more than 0.01, the final weights are the
+  control's `best.pt`, not the Colab run's.
+- Same data, seed, batch, epochs, Ultralytics 8.4.233 and one T4 as the grid.
+  torch and other libraries may differ from Colab; the table prints versions.
+- The grid results are in `results/detector/summary.json`. s640 was 0.0095 above
+  n640 on val mAP50-95, inside the margin.
 
 ## Kaggle steps (ablation)
 
-1. Download `summary.json` from the Drive folder `indian-anpr/detector/` to
-   `results/detector/summary.json` and commit it. It holds the n640 metrics.
+1. Grid `summary.json` is in `results/detector/` (done).
 2. `git push`.
 3. On Kaggle: Create > New Notebook > File > Import Notebook > Link, and paste
    `https://github.com/51Abhishek89/indian-anpr/blob/main/notebooks/02_ablation_kaggle.ipynb`.
@@ -65,9 +70,8 @@ selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 
 1. Copy `ablation.json` and `ablation.csv` from the Kaggle output to
    `results/detector/`.
-2. Copy the `best.pt` of the selected run to `weights/detector.pt`: from the Kaggle
-   output `detector/runs/<run>/` for an ablation run, from Drive
-   `detector/runs/n640/` if n640 is selected.
+2. Copy `detector/runs/<selected run>/best.pt` from the Kaggle output to
+   `weights/detector.pt`.
 3. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz 640`
 4. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz 640 --conf C`
 5. Still to do in Phase 2: ONNX export, INT8 latency, Bapatla box proposals for

@@ -243,12 +243,12 @@ learning rate schedule and stopping behave differently.
 ## 15. Ablations split across machines
 
 - **Concept:** an ablation changes one thing and keeps everything else fixed.
-- **Why it matters here:** the baseline ran on Colab and the variants on Kaggle. The
-  seed, data and Ultralytics version match, but torch and augmentation libraries may
-  not, so part of a small difference can come from the environment.
+- **Why it matters here:** the grid ran on Colab and the ablation on Kaggle, where
+  torch and augmentation libraries may differ. So n640 is rerun on Kaggle as a
+  control, and the variants are compared with it, not with the Colab run.
 - **Intuition:** measured difference = effect of the change + seed noise +
   environment difference. One run per setting cannot separate them.
-- **Pitfall:** reading a gain of about 0.01 mAP50-95 as a real effect. Rerunning the
-  baseline in the same environment, or several seeds, is how to check it.
+- **Pitfall:** reading a gain of about 0.01 mAP50-95 as a real effect. A control
+  removes the environment term but not the noise; several seeds would be needed.
 - **Interview question:** your variant beats the baseline by 0.012 mAP. How do you
   know it is not noise?
