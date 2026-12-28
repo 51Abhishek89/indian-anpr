@@ -1,0 +1,6 @@
+{
+  "seed": 42,
+  "texts_generated": 3077000,
+  "val_and_test_label_texts": 481,
+  "collisions_with_saisirishan_or_corrected_labels": 0
+}

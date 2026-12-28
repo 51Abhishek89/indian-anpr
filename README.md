@@ -86,3 +86,12 @@ Deep detector and OCR: TODO (not run yet).
 TODO (Phase 6). Number plates are personal data. This project trains only on public datasets
 and does not redistribute their images. See `docs/DATA.md` for data roles, model
 licences (including AGPL-3.0 for the YOLO detector) and limits.
+
+### Limitations from the reduced scope
+
+These were dropped because of a deadline, not because of a result.
+
+- No Indian two-wheeler boxes were added to detector training (Bapatla dropped),
+  and there is no measurement of what adding corrected local data would change.
+- No video: no tracking and no voting over frames.
+- No INT8 quantisation, so no speed against accuracy trade-off for CPU use.

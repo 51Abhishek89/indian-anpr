@@ -1,0 +1,14 @@
+# OCR baselines, local CPU only. Install after requirements.txt and torch so that
+# a second OpenCV package does not replace the pinned one:
+#   pip install --no-deps -r requirements-ocr.txt
+# Tesseract itself is a system program (winget), not a Python package.
+easyocr==1.7.2
+python-bidi==0.6.12
+shapely==2.2.0
+pyclipper==1.4.0
+scikit-image==0.26.0
+imageio==2.39.0
+tifffile==2026.12.12
+lazy-loader==0.6
+networkx==3.7
+ninja==1.13.2

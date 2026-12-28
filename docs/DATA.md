@@ -11,7 +11,7 @@ Numbers come from the files named next to each table.
 | Open Images, plate class, train | images CC BY 2.0, boxes CC BY 4.0 | detector training |
 | Open Images, plate class, validation | same | detector pretraining validation (Phase 2) |
 | Gujarat (paneraghanshyam) | Apache 2.0 | detector training |
-| Bapatla (Zenodo 13954136), `y` series only | CC BY 4.0 | OCR training; detector training after boxes are proposed and corrected (Phase 2) |
+| Bapatla (Zenodo 13954136), `y` series only | CC BY 4.0 | not used (dropped 2026-12-29) |
 | Witvix truck sample | CC BY-NC 4.0 | OCR training only, never the detector |
 | tkm (tkm22092) | CC0 1.0 | validation |
 | deepakat | CC0 1.0 | one-camera test, reported separately |
@@ -88,11 +88,18 @@ demo goes public. This is not legal advice.
   `paneraghanshyam/gujarat-vehicle-number-plates-yolo-ready`
 - tkm and deepakat (CC0): credited as a courtesy.
 
-## Phase 2 box labelling plan
+## Bapatla box labelling (dropped)
 
-No box drawing tool now. Train YOLO on Open Images and Gujarat, run it on the
-Bapatla images, the owner corrects the proposed boxes, retrain with them, and
-report the change on the same test sets.
+The plan to propose Bapatla boxes, correct them and retrain was dropped on
+2026-12-29 for time (`docs/PROGRESS.md`). Bapatla is not used for training.
+
+## Fonts for synthetic plates
+
+Bebas Neue, Share Tech Mono, Barlow Condensed and Fira Sans Condensed, all SIL
+Open Font License 1.1, downloaded from google/fonts at a pinned commit by
+`scripts/download_fonts.py`. They are not committed.
+
+EasyOCR (code and its English models) is Apache 2.0; Tesseract is Apache 2.0.
 
 ## Evaluation
 

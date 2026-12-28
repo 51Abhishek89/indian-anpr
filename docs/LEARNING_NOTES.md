@@ -252,3 +252,38 @@ learning rate schedule and stopping behave differently.
   removes the environment term but not the noise; several seeds would be needed.
 - **Interview question:** your variant beats the baseline by 0.012 mAP. How do you
   know it is not noise?
+
+## 16. CRNN and CTC loss
+
+- **Concept:** convolutions turn a 32x192 image into 48 column features, a BiLSTM
+  reads them, and each column outputs one of 36 characters or a blank.
+- **Why:** no character boxes are needed, only the plate string.
+- **Formula:** p(y|x) = sum over all column paths that collapse to y (merge repeats,
+  drop blanks) of the product of per-column probabilities. The loss is -log p(y|x),
+  computed with a forward recursion over (column, position in y with blanks).
+- **Pitfall:** "11" needs a blank between the two ones, and the number of columns
+  must be at least the length of the string.
+- **Interview question:** why does CTC need a blank symbol?
+
+## 17. Synthetic training data
+
+- **Concept:** render plates with known text, then degrade them like camera crops.
+- **Why:** real labelled Indian plates are few and licence restricted.
+- **Intuition:** the model learns what varies in training. Whatever the generator
+  does not vary (real fonts, dirt, glare) is where it will fail: the domain gap.
+- **Pitfall:** a high score on synthetic validation says little about real plates.
+  Also, generated strings must not include evaluation plates.
+- **Interview question:** how do you tell whether synthetic data or real data is
+  what your model is missing?
+
+## 18. CER and exact match
+
+- **Concept:** CER = (substitutions + deletions + insertions) / reference length,
+  from the edit distance. Exact match is the share of plates read with no error.
+- **Why both:** one wrong character is a wrong vehicle, but CER shows progress that
+  exact match hides.
+- **Intuition:** with independent errors, exact match is about (1 - CER)^10 for a
+  10 character plate, so 2% CER is about 82% exact.
+- **Pitfall:** tuning format correction on test. It encodes knowledge about plates
+  and must be chosen on val like any other setting.
+- **Interview question:** can CER exceed 1?

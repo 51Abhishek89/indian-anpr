@@ -2,12 +2,65 @@
 
 ## Current phase
 
-**Phase 1 is approved and frozen. Phase 2: the grid finished on Colab and n640 won
-by the fixed rule (owner report, 2026-12-29). Next: the owner runs the ablation on
-Kaggle. No ablation result exists yet.**
+**Phase 1 is approved and frozen. Phase 2: the grid is done (n640); the ablation
+waits for its Kaggle run. Phase 3 is prepared, nothing is trained, and the OCR test
+set has not been run.** Deadline: 2026-12-31.
 
 Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 `python scripts/benchmark_latency.py classical`.
+
+## Scope cut on 2026-12-29 (time decision)
+
+Dropped because of the 31 December deadline, not because of any result:
+
+| Dropped | Effect (also a limitation for the README) |
+|---|---|
+| Bapatla detector training | No Indian two-wheeler boxes were added to detector training. |
+| Box correction and retraining | No measured before/after for adding local data. |
+| Video | No tracking or per-vehicle voting; only single images are evaluated. |
+| INT8 quantisation | CPU latency is reported without INT8; no speed/accuracy trade-off. |
+
+Bapatla plate texts are not used for OCR training either (the images have no
+boxes).
+
+## Phase 3 design
+
+| Item | Choice |
+|---|---|
+| Synthetic data | `src/anpr/ocr/synth.py`, settings in `configs/ocr.yaml`; five SIL OFL fonts from google/fonts |
+| Leakage | Kaggle excludes every saisirishan plate text. Hand-corrected val/test texts stay local; `scripts/check_synth_leak.py` regenerates the whole stream: 0 collisions (`results/ocr_synth_leak_check.json`) |
+| Two-line plates | Crops with width/height below 2.7 are cut at the emptiest middle row and placed side by side |
+| Model | CRNN + CTC, 32x192 grayscale |
+| Runs | synthetic only; synthetic + Witvix (588 crops, 10% of samples), both from scratch |
+| Epoch choice | val, hand-checked labels, locally (`scripts/select_crnn.py`) |
+| Comparison | `scripts/evaluate_ocr.py`: preprocessing variants and format correction, chosen on val |
+| Scores | exact match and CER on all readable plates, 95% group bootstrap |
+| Crops | ground truth boxes (OCR alone; end to end is Phase 4) |
+
+Synthetic fonts only approximate the Indian high security plate font.
+
+## Phase 3 steps (owner)
+
+1. Review `results/ocr_synthetic_samples.jpg`.
+2. `git push`. On Kaggle import
+   `https://github.com/51Abhishek89/indian-anpr/blob/main/notebooks/03_train_ocr_kaggle.ipynb`,
+   set T4, Internet on, attach `KAGGLE_API_TOKEN`. Set `TRIAL_ONLY = True`, run all,
+   read the estimate. Then `False` and Save Version > Save & Run All.
+3. Unzip `ocr_output.zip` into `data/kaggle_ocr/`.
+4. Locally:
+
+```powershell
+winget install -e --id UB-Mannheim.TesseractOCR
+pip install --no-deps -r requirements-ocr.txt
+python scripts/select_crnn.py --run-dir data/kaggle_ocr/ocr/synth --run synth
+python scripts/select_crnn.py --run-dir data/kaggle_ocr/ocr/synth_witvix --run synth_witvix
+python scripts/evaluate_ocr.py --engine tesseract
+python scripts/evaluate_ocr.py --engine easyocr
+python scripts/evaluate_ocr.py --engine crnn --name crnn_synth --weights weights/crnn_synth.pt
+python scripts/evaluate_ocr.py --engine crnn --name crnn_synth_witvix --weights weights/crnn_synth_witvix.pt
+```
+
+The test set is run once, later, by adding `--part ocr_test --confirm-test`.
 
 ## Decisions on 2026-12-29
 
@@ -74,8 +127,7 @@ selection rule do not use it. The tilt variant is motivated by tkm, a val set.
    `weights/detector.pt`.
 3. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz 640`
 4. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz 640 --conf C`
-5. Still to do in Phase 2: ONNX export, INT8 latency, Bapatla box proposals for
-   the owner to correct, retrain and report the change.
+5. Still to do in Phase 2: ONNX export.
 
 ## Owner decisions (2026-12-26)
 
@@ -86,7 +138,7 @@ selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 | Main OCR test: the old 223 test plates, after hand check | |
 | deepakat reported separately | One camera. |
 | Witvix for OCR training only; OCR weights non-commercial | |
-| No box drawing tool now | Phase 2: YOLO proposes Bapatla boxes, owner corrects, retrain, report the change. |
+| No box drawing tool now | Phase 2: YOLO proposes Bapatla boxes, owner corrects, retrain, report the change (dropped 2026-12-29). |
 | 95% confidence intervals by resampling groups | `src/anpr/metrics.py` |
 | Replace real plates in tests, no history rewrite | Commit `3635d2d`, already pushed, still has 4. |
 | Delete the bundled `best.pt` unopened | Done. `scripts/download_data.py` deletes such files. |
