@@ -13,3 +13,4 @@ results/**/*.mp4
 .DS_Store
 access_token
 *.egg-info/
+/dist/

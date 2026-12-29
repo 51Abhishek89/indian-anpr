@@ -2,12 +2,29 @@
 
 ## Current phase
 
-**Phase 1 is approved and frozen. Phase 2: the grid is done (n640); the ablation
-waits for its Kaggle run. Phase 3 is prepared, nothing is trained, and the OCR test
-set has not been run.** Deadline: 2026-12-31.
+**Phase 5 (demo) is built with stand-in models and committed. Waiting: the Phase 2
+ablation and Phase 3 OCR runs on Kaggle, and the owner's first Space build.** Phase 1
+is approved and frozen. The OCR and detection test sets have not been run for the
+deep models. Deadline: 2026-12-31.
 
 Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 `python scripts/benchmark_latency.py classical`.
+
+## Phase 5 (2026-12-29)
+
+| Item | State |
+|---|---|
+| Pipeline | detect, crop, clean, read, correct (`src/anpr/serve/`), ONNX Runtime on CPU |
+| API and page | FastAPI `/predict`, `/health`; Gradio at `/`; classical against YOLO |
+| Detector | **placeholder**: classical HOG+SVM until `weights/detector.onnx` exists |
+| OCR | **placeholder**: untrained CRNN until `weights/ocr.onnx` exists |
+| "Not sure" | confidence below 0.5, or not an Indian format, or placeholder OCR. **TODO: set 0.5 and the detector confidence 0.25 from val** |
+| Uploads | never kept (`docs/DEPLOY.md`) |
+| Deploy | `scripts/build_space.py` then `hf upload`; steps in `docs/DEPLOY.md` |
+| Not tested | the Docker image (no Docker here) and the Space |
+
+Owner: the Colab n640 `best.pt` (Drive, `detector/runs/n640/`) can be exported now to
+replace the detector placeholder, before the ablation finishes.
 
 ## Scope cut on 2026-12-29 (time decision)
 

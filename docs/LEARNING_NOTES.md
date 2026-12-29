@@ -287,3 +287,17 @@ learning rate schedule and stopping behave differently.
 - **Pitfall:** tuning format correction on test. It encodes knowledge about plates
   and must be chosen on val like any other setting.
 - **Interview question:** can CER exceed 1?
+
+## 19. Check an exported model against the original
+
+- **Concept:** an export (PyTorch to ONNX) plus your own pre and post-processing is a
+  new program. Compare its outputs with the framework's on real images.
+- **What happened here:** the first decoder expected final boxes but the export gave
+  raw candidates, and forcing the end-to-end head changed the scores. Comparing boxes
+  and scores with Ultralytics caught both.
+- **Intuition:** same input, same weights, same output. Any gap is a bug in letterbox,
+  channel order, scaling or decoding.
+- **Pitfall:** judging by eye. A shifted letterbox or a different head still draws
+  plausible boxes.
+- **Interview question:** your ONNX model is less accurate than the PyTorch one. How
+  do you find out why?

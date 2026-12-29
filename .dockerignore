@@ -1,0 +1,9 @@
+*
+!requirements-app.txt
+!src
+!configs
+!results/classical_localiser.json
+!results/classical_thresholds.json
+!weights/*.onnx
+!weights/hog_svm.joblib
+**/__pycache__

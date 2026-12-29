@@ -81,6 +81,15 @@ Per-plate analysis of the frozen detector (`results/classical_domain_gap.json`).
 
 Deep detector and OCR: TODO (not run yet).
 
+## Demo
+
+```powershell
+python scripts/export_onnx.py --placeholder-ocr   # until a trained OCR model exists
+uvicorn anpr.serve.api:create_app --factory --port 7860
+```
+
+The page shows which models are still placeholders. Deployment: `docs/DEPLOY.md`.
+
 ## Ethics and limitations
 
 TODO (Phase 6). Number plates are personal data. This project trains only on public datasets

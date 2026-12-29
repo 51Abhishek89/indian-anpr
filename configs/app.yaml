@@ -1,0 +1,24 @@
+# The demo. Model files that do not exist yet are replaced by stand-ins, which the
+# API and the page label as placeholders.
+models:
+  detector: weights/detector.onnx          # YOLO, from scripts/export_onnx.py
+  classical: weights/hog_svm.joblib        # Phase 1; stand-in while detector is missing
+  ocr: weights/ocr.onnx                    # CRNN, from scripts/export_onnx.py
+  ocr_placeholder: weights/placeholder_ocr.onnx  # untrained: its text is meaningless
+
+limits:
+  max_bytes: 8388608       # 8 MB
+  max_pixels: 40000000     # refuse larger images before decoding them
+  min_side: 32
+  max_plates: 8
+
+# TODO: set from val once the final models exist. These are defaults, not tuned.
+detector:
+  confidence: 0.25
+  nms_iou: 0.7  # the Ultralytics default, as in evaluation
+ocr:
+  height: 32
+  width: 192
+  preprocess: {two_line_aspect: 2.7, enhance: none, rectify: false}
+  format_correction: true
+  not_sure_below: 0.5
