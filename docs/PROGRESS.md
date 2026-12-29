@@ -36,8 +36,8 @@ Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 | OCR | **placeholder**: untrained CRNN until `weights/ocr.onnx` exists |
 | "Not sure" | confidence below 0.5, or not an Indian format, or placeholder OCR. detector confidence 0.45 from val. **TODO: set 0.5 from val once OCR exists** |
 | Uploads | never kept (`docs/DEPLOY.md`) |
-| Deploy | `scripts/build_space.py` then `hf upload`; steps in `docs/DEPLOY.md` |
-| Not tested | the Docker image (no Docker here) and the Space |
+| Deploy | Gradio SDK Space on ZeroGPU (`32Abhishek99/indian-anpr`), since Docker and CPU Basic Spaces need a paid plan (2026-12-30). Gradio only; FastAPI and Docker are for local use. Models stay on CPU. Steps in `docs/DEPLOY.md` |
+| Not tested | the Docker image (no Docker here) and the Space on ZeroGPU (`space/app.py` was run locally) |
 
 ## Scope cut on 2026-12-29 (time decision)
 

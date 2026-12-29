@@ -1,0 +1,10 @@
+# The online demo (Gradio SDK Space). Gradio itself comes from sdk_version in the
+# Space README. No torch: the models are ONNX and run on the CPU.
+spaces
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+pillow==13.0.0
+PyYAML==6.0.5
+scikit-learn==1.10.0
+joblib==1.6.0
+onnxruntime==1.32.0

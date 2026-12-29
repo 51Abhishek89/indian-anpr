@@ -149,7 +149,12 @@ python scripts/export_onnx.py --placeholder-ocr   # until a trained OCR model ex
 uvicorn anpr.serve.api:create_app --factory --port 7860
 ```
 
-The page shows which models are still placeholders. Deployment: `docs/DEPLOY.md`.
+The page shows which models are still placeholders.
+
+**The online demo uses Gradio only** (a Hugging Face Gradio SDK Space,
+`32Abhishek99/indian-anpr`). It has the page but no `/predict` or `/health`. The
+FastAPI service above and the `Dockerfile` are for local use. Deployment:
+`docs/DEPLOY.md`.
 
 ## Ethics and limitations
 
