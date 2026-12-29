@@ -10,15 +10,16 @@ development laptop, so the first Space build is its first test.
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 pip install onnx==1.24.0
-# Detector: best.pt of the selected run, copied to weights\detector.pt
+# Detector: done. best.pt of the selected run, copied to weights\detector.pt, then
 python scripts/export_onnx.py --detector weights/detector.pt --imgsz 640
+python scripts/check_onnx.py --weights weights/detector.pt
 # OCR: after scripts/select_crnn.py
 python scripts/export_onnx.py --ocr weights/crnn_synth_witvix.pt
 # Until OCR is trained only:
 python scripts/export_onnx.py --placeholder-ocr
 ```
 
-Then set the thresholds marked TODO in `configs/app.yaml` from val results, and set
+Then set the threshold marked TODO in `configs/app.yaml` from val results, and set
 `ocr.preprocess` and `ocr.format_correction` to the val-selected setting in
 `results/ocr_val_<name>.json`.
 
@@ -53,8 +54,8 @@ To update a model, export it again and repeat `build_space.py` and `hf upload`.
 ## Licences of what is deployed
 
 - YOLO detector: AGPL-3.0. A public Space must link to the source code (the
-  generated Space README does). Make the GitHub repo's `LICENSE` AGPL-3.0 too.
-- OCR weights: CC BY-NC 4.0, non-commercial.
+  generated Space README and the demo page do). The repo's `LICENSE` is AGPL-3.0.
+- OCR weights trained on Witvix: CC BY-NC 4.0, non-commercial (`WEIGHTS_LICENSE.md`).
 - `hog_svm.joblib` is a pickle file made by this project. Only load your own.
 
 ## Uploads

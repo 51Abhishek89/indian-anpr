@@ -1,0 +1,13 @@
+{
+  "weights_md5": "c781b901fc5863207873464174a5a7c2",
+  "onnx_md5": "5e554ff182bd0d050d944c7fb5c141f3",
+  "imgsz": 640,
+  "images": 361,
+  "confidence": 0.25,
+  "match_iou": 0.99,
+  "boxes_pytorch": 468,
+  "boxes_onnx": 468,
+  "matched": 468,
+  "lowest_matched_iou": 0.9999938867953141,
+  "largest_score_difference": 1.4007091522216797e-06
+}

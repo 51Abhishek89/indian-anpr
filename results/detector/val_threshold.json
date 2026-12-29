@@ -1,0 +1,47 @@
+{
+  "runtime": "onnxruntime, the app's preprocessing and decoding",
+  "onnx_md5": "5e554ff182bd0d050d944c7fb5c141f3",
+  "imgsz": 640,
+  "nms_iou": 0.7,
+  "iou_threshold": 0.5,
+  "results": {
+    "val": {
+      "images": 246,
+      "boxes": 246,
+      "groups": 150,
+      "metrics": {
+        "detection_rate": {
+          "value": 0.9715447154471545,
+          "low": 0.9378531073446328,
+          "high": 0.9911111111111112
+        },
+        "precision": {
+          "value": 0.9637096774193549,
+          "low": 0.9432309019354143,
+          "high": 0.9898310810810806
+        },
+        "recall": {
+          "value": 0.9715447154471545,
+          "low": 0.9378531073446328,
+          "high": 0.9911111111111112
+        },
+        "false_positives_per_image": {
+          "value": 0.036585365853658534,
+          "low": 0.009722222222222366,
+          "high": 0.05829904612207787
+        },
+        "map50": {
+          "value": 0.9786552486920822,
+          "low": 0.9630319049262399,
+          "high": 0.9936412268303405
+        },
+        "map50_95": {
+          "value": 0.7365610801688873,
+          "low": 0.7061738795900129,
+          "high": 0.7601061049367888
+        }
+      }
+    }
+  },
+  "confidence_threshold": 0.45
+}

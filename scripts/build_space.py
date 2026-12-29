@@ -9,6 +9,8 @@ from anpr.config import REPO_ROOT, load_config
 
 FILES = [
     "Dockerfile",
+    "LICENSE",
+    "WEIGHTS_LICENSE.md",
     ".dockerignore",
     "requirements-app.txt",
     "configs/app.yaml",
@@ -26,8 +28,9 @@ license: agpl-3.0
 
 Demo of https://github.com/51Abhishek89/indian-anpr (source code).
 
-Licences: the YOLO detector is AGPL-3.0 (Ultralytics). The OCR model is trained
-partly on CC BY-NC data: non-commercial use only. Uploads are not kept.
+Licences: the code and the YOLO detector weights are AGPL-3.0 (see LICENSE). OCR
+weights trained on Witvix data are non-commercial only (see WEIGHTS_LICENSE.md).
+Uploads are not kept.
 
 {status}
 """

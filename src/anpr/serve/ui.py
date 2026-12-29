@@ -131,4 +131,8 @@ def build_ui(pipeline: Pipeline) -> gr.Blocks:
         upload = gr.File(label="Photo", file_types=[".jpg", ".jpeg", ".png", ".webp"])
         output = gr.HTML()
         upload.upload(process, upload, [upload, output])
+        gr.Markdown(
+            "[Source code](https://github.com/51Abhishek89/indian-anpr), AGPL-3.0. "
+            "OCR weights trained on Witvix data are non-commercial only."
+        )
     return demo

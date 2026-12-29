@@ -2,13 +2,29 @@
 
 ## Current phase
 
-**Phase 5 (demo) is built with stand-in models and committed. Waiting: the Phase 2
-ablation and Phase 3 OCR runs on Kaggle, and the owner's first Space build.** Phase 1
-is approved and frozen. The OCR and detection test sets have not been run for the
-deep models. Deadline: 2026-12-31.
+**The deep detector is selected, evaluated on test and in the app. Waiting: the
+Phase 3 OCR runs on Kaggle and the owner's first Space build.** OCR in the app is
+still a labelled placeholder. The OCR test set has not been run. Phase 1 is
+approved and frozen. Deadline: 2026-12-31.
 
 Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 `python scripts/benchmark_latency.py classical`.
+
+## Phase 2 results (2026-12-29)
+
+- Ablation (`results/detector/ablation.json`): no variant beat `n640_control` by
+  more than 0.01. Final weights: the control's `best.pt`, copied to
+  `weights/detector.pt` (not committed). Kaggle output is in `data/kaggle_ablation/`.
+- Confidence threshold 0.45, best F1 on val (`results/detector/val_threshold.json`).
+- ONNX parity on val and tkm: `results/detector/onnx_check.json`. It found that the
+  app mapped boxes back with the nominal scale instead of the applied one; fixed
+  before the test run.
+- Detector test sets run once (`results/yolo_detection.json`). **Do not rerun or
+  retune the detector.**
+- Main test recall 0.956 against 0.734 classical; deepakat 0.254 against 0.119.
+- TODO: `python scripts/benchmark_latency.py yolo --weights weights/detector.pt
+  --imgsz 640 --conf 0.45` with at least 1.5 GB free. It times the PyTorch
+  model, not the ONNX file.
 
 ## Phase 5 (2026-12-29)
 
@@ -16,15 +32,12 @@ Open item from Phase 1: rerun the timing with at least 1.5 GB free:
 |---|---|
 | Pipeline | detect, crop, clean, read, correct (`src/anpr/serve/`), ONNX Runtime on CPU |
 | API and page | FastAPI `/predict`, `/health`; Gradio at `/`; classical against YOLO |
-| Detector | **placeholder**: classical HOG+SVM until `weights/detector.onnx` exists |
+| Detector | YOLO26n ONNX (`weights/detector.onnx`); classical HOG+SVM kept for comparison |
 | OCR | **placeholder**: untrained CRNN until `weights/ocr.onnx` exists |
-| "Not sure" | confidence below 0.5, or not an Indian format, or placeholder OCR. **TODO: set 0.5 and the detector confidence 0.25 from val** |
+| "Not sure" | confidence below 0.5, or not an Indian format, or placeholder OCR. detector confidence 0.45 from val. **TODO: set 0.5 from val once OCR exists** |
 | Uploads | never kept (`docs/DEPLOY.md`) |
 | Deploy | `scripts/build_space.py` then `hf upload`; steps in `docs/DEPLOY.md` |
 | Not tested | the Docker image (no Docker here) and the Space |
-
-Owner: the Colab n640 `best.pt` (Drive, `detector/runs/n640/`) can be exported now to
-replace the detector placeholder, before the ablation finishes.
 
 ## Scope cut on 2026-12-29 (time decision)
 
@@ -136,16 +149,6 @@ The test set is run once, later, by adding `--part ocr_test --confirm-test`.
 deepakat failures were inspected (analysis the owner asked for). The grid and
 selection rule do not use it. The tilt variant is motivated by tkm, a val set.
 
-## After training (local)
-
-1. Copy `ablation.json` and `ablation.csv` from the Kaggle output to
-   `results/detector/`.
-2. Copy `detector/runs/<selected run>/best.pt` from the Kaggle output to
-   `weights/detector.pt`.
-3. `python scripts/evaluate_detector.py --weights weights/detector.pt --imgsz 640`
-4. `python scripts/benchmark_latency.py yolo --weights weights/detector.pt --imgsz 640 --conf C`
-5. Still to do in Phase 2: ONNX export.
-
 ## Owner decisions (2026-12-26)
 
 | Decision | Note |
@@ -184,8 +187,7 @@ are also removed from OCR training data.
 
 ## Open questions
 
-1. Add an AGPL-3.0 `LICENSE` file before the demo goes public? (`docs/DATA.md`)
-2. An empty file named `python` may still be in the repo root, untracked.
+1. An empty file named `python` may still be in the repo root, untracked.
 
 ## How to resume
 

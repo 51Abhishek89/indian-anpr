@@ -111,7 +111,10 @@ def test_ctc_confidence() -> None:
 def test_yolo_output_is_mapped_back_to_the_image() -> None:
     rgb = np.zeros((100, 200, 3), np.uint8)
     canvas, scale, pad = letterbox(rgb, 640)
-    assert canvas.shape == (640, 640, 3) and scale == 3.2 and pad == (0, 160)
+    assert canvas.shape == (640, 640, 3) and np.allclose(scale, 3.2) and pad == (0, 160)
+    # 260 * 640 / 350 is not whole, so the two axes get different factors.
+    _, factors, _ = letterbox(np.zeros((260, 350, 3), np.uint8), 640)
+    assert np.allclose(factors, [640 / 350, 475 / 260] * 2)
     output = np.array([[32, 192, 320, 256, 0.9, 0], [0, 0, 5, 5, 0.1, 0]], np.float32)
     boxes, scores = decode_yolo(output, scale, pad, rgb.shape, 0.25, 0.5)
     assert np.allclose(boxes, [[10, 10, 100, 30]]) and len(scores) == 1

@@ -301,3 +301,16 @@ learning rate schedule and stopping behave differently.
   plausible boxes.
 - **Interview question:** your ONNX model is less accurate than the PyTorch one. How
   do you find out why?
+
+## 20. Letterbox rounding
+
+- **Concept:** letterboxing resizes to whole pixels, then pads. To map a box back,
+  divide by the factor actually applied on each axis, new size / old size, not by the
+  nominal min(640/h, 640/w).
+- **Formula:** x = (x_model - pad_x) / (new_w / w), and the same for y.
+- **What happened here:** the ONNX check matched 442 of 468 boxes at IoU 0.99, with
+  equal scores. The rest differed by under 0.3 px vertically. After the fix all 468
+  matched (`results/detector/onnx_check.json`).
+- **Pitfall:** equal scores show the model and its input are right; the gap is then
+  in post-processing. On small plates a fraction of a pixel moves IoU visibly.
+- **Interview question:** why can a 1 px error matter more for AP50-95 than for AP50?

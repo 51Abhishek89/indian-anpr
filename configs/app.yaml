@@ -12,10 +12,10 @@ limits:
   min_side: 32
   max_plates: 8
 
-# TODO: set from val once the final models exist. These are defaults, not tuned.
 detector:
-  confidence: 0.25
+  confidence: 0.45  # best F1 on val (results/detector/val_threshold.json)
   nms_iou: 0.7  # the Ultralytics default, as in evaluation
+# TODO: not_sure_below is a default, not tuned. Set it from val once OCR weights exist.
 ocr:
   height: 32
   width: 192

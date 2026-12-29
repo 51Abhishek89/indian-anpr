@@ -1,0 +1,84 @@
+{
+  "control": "n640_control",
+  "selection": {
+    "metric": "map50_95",
+    "margin": 0.01
+  },
+  "selected": "n640_control",
+  "rows": [
+    {
+      "run": "n640_grid (reference)",
+      "val_map50": 0.9880889676799586,
+      "val_map50_95": 0.7335808229434604,
+      "val_precision": 0.9781966562079735,
+      "val_recall": 0.991869918699187,
+      "val_tkm_map50": 0.7053711352335663,
+      "val_tkm_map50_95": 0.33193237291719463,
+      "val_tkm_precision": 0.8343760212157677,
+      "val_tkm_recall": 0.6523605150214592,
+      "gpu": "Tesla T4",
+      "torch": "2.14.1+cu130",
+      "python": "3.13.18"
+    },
+    {
+      "run": "n640_control",
+      "val_map50": 0.9842132547885701,
+      "val_map50_95": 0.7439121723106987,
+      "val_precision": 0.9695858316515226,
+      "val_recall": 0.9634146341463414,
+      "val_tkm_map50": 0.6928248362631753,
+      "val_tkm_map50_95": 0.30198243606521535,
+      "val_tkm_precision": 0.8160524135558014,
+      "val_tkm_recall": 0.6283273201675016,
+      "gpu": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "python": "3.13.16",
+      "delta": 0.0
+    },
+    {
+      "run": "n640_no_mosaic",
+      "val_map50": 0.9897119312571314,
+      "val_map50_95": 0.7357806740246957,
+      "val_precision": 0.9805722604315227,
+      "val_recall": 0.991869918699187,
+      "val_tkm_map50": 0.6633471714966368,
+      "val_tkm_map50_95": 0.31920073693113665,
+      "val_tkm_precision": 0.7606972890400582,
+      "val_tkm_recall": 0.5836909871244635,
+      "gpu": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "python": "3.13.16",
+      "delta": -0.008131498286003014
+    },
+    {
+      "run": "n640_no_colour",
+      "val_map50": 0.9842265653930365,
+      "val_map50_95": 0.7204071152912339,
+      "val_precision": 0.9743554313860392,
+      "val_recall": 0.991869918699187,
+      "val_tkm_map50": 0.6655495570436722,
+      "val_tkm_map50_95": 0.30219182574840997,
+      "val_tkm_precision": 0.8527997152423387,
+      "val_tkm_recall": 0.5718922608164505,
+      "gpu": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "python": "3.13.16",
+      "delta": -0.023505057019464815
+    },
+    {
+      "run": "n640_tilt",
+      "val_map50": 0.973183355416976,
+      "val_map50_95": 0.6756826459106144,
+      "val_precision": 0.9537994232567382,
+      "val_recall": 0.975609756097561,
+      "val_tkm_map50": 0.735307784665214,
+      "val_tkm_map50_95": 0.37031388621404276,
+      "val_tkm_precision": 0.872499736422428,
+      "val_tkm_recall": 0.6609442060085837,
+      "gpu": "Tesla T4",
+      "torch": "2.11.0+cu130",
+      "python": "3.13.16",
+      "delta": -0.06822952640008428
+    }
+  ]
+}

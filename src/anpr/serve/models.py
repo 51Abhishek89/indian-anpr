@@ -18,8 +18,12 @@ def session(path: Path) -> ort.InferenceSession:
     return ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
 
 
-def letterbox(rgb: np.ndarray, size: int) -> tuple[np.ndarray, float, tuple[int, int]]:
-    """Resize keeping the aspect ratio and pad to size x size, as in training."""
+def letterbox(rgb: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray, tuple[int, int]]:
+    """Resize keeping the aspect ratio and pad to size x size, as in training.
+
+    Also returns the (x, y, x, y) factors actually applied, which differ slightly
+    from each other because the new size is a whole number of pixels.
+    """
     height, width = rgb.shape[:2]
     scale = min(size / height, size / width)
     new_width, new_height = round(width * scale), round(height * scale)
@@ -28,12 +32,13 @@ def letterbox(rgb: np.ndarray, size: int) -> tuple[np.ndarray, float, tuple[int,
     canvas[top : top + new_height, left : left + new_width] = cv2.resize(
         rgb, (new_width, new_height), interpolation=cv2.INTER_LINEAR
     )
-    return canvas, scale, (left, top)
+    factors = np.array([new_width / width, new_height / height] * 2)
+    return canvas, factors, (left, top)
 
 
 def decode_yolo(
     output: np.ndarray,
-    scale: float,
+    scale: np.ndarray | float,
     pad: tuple[int, int],
     shape: tuple,
     confidence: float,

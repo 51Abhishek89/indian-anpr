@@ -56,7 +56,8 @@ above shows the counts before the check.
 
 | Artefact | Licence | Why |
 |---|---|---|
-| OCR weights | CC BY-NC 4.0 (non-commercial) | Trained partly on Witvix, which is CC BY-NC 4.0 |
+| Source code | AGPL-3.0 (`LICENSE`) | Chosen to match the detector |
+| OCR weights trained on Witvix | CC BY-NC 4.0 (non-commercial), see `WEIGHTS_LICENSE.md` | Witvix is CC BY-NC 4.0 |
 | YOLO detector (Phase 2) | AGPL-3.0 | Ultralytics terms, see below |
 | HOG + SVM (Phase 1) | follows its data: attribution to Open Images and Gujarat | No NC or ND data used |
 
@@ -73,8 +74,8 @@ also covers models trained with it. In practice:
   AGPL-3.0 compatible. A closed commercial product would need an Ultralytics
   Enterprise licence.
 
-Open: the repository has no `LICENSE` file yet. It should be added before the
-demo goes public. This is not legal advice.
+The repository's code is licensed AGPL-3.0 (`LICENSE`, added 2026-12-29) and the
+demo page links to the source. This is not legal advice.
 
 ## Attribution required on release
 

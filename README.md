@@ -79,7 +79,68 @@ Per-plate analysis of the frozen detector (`results/classical_domain_gap.json`).
   localiser finds no usable box for most of them.
 - These are associations seen in the data, not controlled experiments.
 
-Deep detector and OCR: TODO (not run yet).
+### Deep detector (Phase 2)
+
+YOLO26, trained on Open Images plates and Gujarat only (4944 images), 30 epochs.
+Models and settings were chosen on saisirishan val only, by a rule fixed before
+training: a more expensive run or a variant must win by more than 0.01 val
+mAP50-95.
+
+Size and input resolution (Colab, `results/detector/summary.json`):
+
+| Run | val mAP50-95 | tkm val mAP50-95 |
+|---|---|---|
+| n640 | 0.734 | 0.332 |
+| n960 | 0.715 | 0.351 |
+| s640 | 0.743 | 0.327 |
+| s960 | 0.741 | 0.330 |
+
+Augmentation ablation on n640 (Kaggle, `results/detector/ablation.json`):
+
+| Run | val mAP50-95 | change against control | tkm val mAP50-95 |
+|---|---|---|---|
+| n640_grid (reference) | 0.734 | not compared | 0.332 |
+| n640_control | 0.744 | +0.000 | 0.302 |
+| n640_no_mosaic | 0.736 | -0.008 | 0.319 |
+| n640_no_colour | 0.720 | -0.024 | 0.302 |
+| n640_tilt | 0.676 | -0.068 | 0.370 |
+
+- No variant beat the control, so the final model is n640 with default
+  augmentation (the control run's `best.pt`).
+- The same n640 configuration scored 0.010 higher on Kaggle than on Colab
+  (different torch versions). That is about the size of the margin, and each run
+  has one seed, so differences of 0.01 are not evidence.
+- Tilt augmentation lost on saisirishan val but gained on tkm (mostly two-wheelers).
+  It was not adopted, because selection uses saisirishan val only.
+
+### Classical against deep detector
+
+IoU threshold 0.5, 95% group bootstrap intervals. Each detector uses the
+confidence threshold chosen on saisirishan val (YOLO: 0.45). The YOLO numbers
+come from the exported ONNX file run through the app's code. Its test sets were run
+once. Sources: `results/classical_detection.json`, `results/yolo_detection.json`.
+
+| Set (images / boxes / groups) | Detector | Detection rate | Precision | Recall | FP per image | AP50 | AP50-95 |
+|---|---|---|---|---|---|---|---|
+| saisirishan test (main) (1400 / 1400 / 712) | HOG + SVM | 0.734 (0.681 to 0.789) | 0.836 (0.812 to 0.860) | 0.734 (0.681 to 0.789) | 0.14 (0.12 to 0.17) | not computed | not computed |
+| saisirishan test (main) (1400 / 1400 / 712) | YOLO26n | 0.956 (0.932 to 0.973) | 0.956 (0.940 to 0.970) | 0.956 (0.932 to 0.973) | 0.04 (0.03 to 0.06) | 0.981 (0.971 to 0.986) | 0.734 (0.716 to 0.749) |
+| deepakat (one camera) (160 / 260 / 35) | HOG + SVM | 0.194 (0.097 to 0.262) | 0.240 (0.179 to 0.306) | 0.119 (0.059 to 0.169) | 0.61 (0.36 to 0.79) | not computed | not computed |
+| deepakat (one camera) (160 / 260 / 35) | YOLO26n | 0.406 (0.338 to 0.535) | 0.478 (0.414 to 0.605) | 0.254 (0.208 to 0.333) | 0.45 (0.32 to 0.52) | 0.201 (0.155 to 0.316) | 0.036 (0.024 to 0.064) |
+| tkm (val) (115 / 233 / 9) | HOG + SVM | 0.417 (0.237 to 0.597) | 0.781 (0.712 to 0.903) | 0.245 (0.129 to 0.374) | 0.14 (0.05 to 0.20) | not computed | not computed |
+| tkm (val) (115 / 233 / 9) | YOLO26n | 0.896 (0.838 to 0.952) | 0.848 (0.801 to 0.917) | 0.597 (0.490 to 0.737) | 0.22 (0.11 to 0.30) | 0.692 (0.614 to 0.805) | 0.306 (0.225 to 0.428) |
+| saisirishan val (used for tuning) (246 / 246 / 150) | HOG + SVM | 0.764 (0.707 to 0.825) | 0.825 (0.755 to 0.875) | 0.764 (0.707 to 0.825) | 0.16 (0.11 to 0.24) | not computed | not computed |
+| saisirishan val (used for tuning) (246 / 246 / 150) | YOLO26n | 0.972 (0.938 to 0.991) | 0.964 (0.943 to 0.990) | 0.972 (0.938 to 0.991) | 0.04 (0.01 to 0.06) | 0.979 (0.963 to 0.994) | 0.737 (0.706 to 0.760) |
+
+- On the main test set the deep detector is better on every measure shown, and the
+  intervals do not overlap.
+- On deepakat it is still poor: it finds about a quarter of the plates. Plates there
+  are very small. The false positive intervals of the two detectors overlap.
+- The ONNX export matches the PyTorch model on val and tkm: all 468 boxes paired at
+  IoU 0.99 or more (`results/detector/onnx_check.json`).
+
+CPU latency of the deep detector: TODO (needs a quiet machine).
+
+OCR: TODO (not run yet).
 
 ## Demo
 
@@ -94,7 +155,13 @@ The page shows which models are still placeholders. Deployment: `docs/DEPLOY.md`
 
 TODO (Phase 6). Number plates are personal data. This project trains only on public datasets
 and does not redistribute their images. See `docs/DATA.md` for data roles, model
-licences (including AGPL-3.0 for the YOLO detector) and limits.
+licences and limits.
+
+### Licences
+
+The code and the YOLO detector weights are AGPL-3.0 (`LICENSE`). OCR weights
+trained on the Witvix data are non-commercial only (CC BY-NC 4.0,
+`WEIGHTS_LICENSE.md`).
 
 ### Limitations from the reduced scope
 
